@@ -1,3 +1,4 @@
+import { createSilenceDetector } from './silence.ts';
 import { providerFetch } from '../platform/provider-fetch.ts';
 import { isDeepSeekAsrUrl } from '../providers/local-endpoints.ts';
 import type { SpeechRecognitionCallbacks } from './web-speech';
@@ -14,6 +15,8 @@ export interface OpenAiSttConfig {
 	connectionHint?: string;
 	// Transcription request timeout in ms. Defaults to 30 s.
 	timeoutMs?: number;
+	// Report the end of speech after this much quiet. Unset leaves it to the user.
+	silenceMs?: number;
 }
 
 export const DEFAULT_STT_TIMEOUT_MS = 30_000;
@@ -103,6 +106,7 @@ class OpenAiSttService {
 	private analyser: AnalyserNode | null = null;
 	private audioContext: AudioContext | null = null;
 	private animFrameId: number | null = null;
+	private silenceTimer: ReturnType<typeof setInterval> | null = null;
 	private callbacks: SpeechRecognitionCallbacks | null = null;
 	private abortController: AbortController | null = null;
 	private listening = false;
@@ -198,6 +202,7 @@ class OpenAiSttService {
 		this.analyser.fftSize = 256;
 		source.connect(this.analyser);
 		this.startLevelMonitoring();
+		this.startSilenceMonitoring();
 
 		const mimeType = deepSeek ? undefined : this.getSupportedMimeType();
 		if (!mimeType) {
@@ -388,7 +393,34 @@ class OpenAiSttService {
 		}
 	}
 
+	private startSilenceMonitoring() {
+		const silenceMs = this.config?.silenceMs;
+		const analyser = this.analyser;
+		if (!silenceMs || !analyser || !this.callbacks?.onSilence) return;
+
+		const ended = createSilenceDetector(silenceMs, 100);
+		const samples = new Float32Array(analyser.fftSize * 4);
+		analyser.fftSize = samples.length;
+		this.silenceTimer = setInterval(() => {
+			if (!this.listening) return;
+			analyser.getFloatTimeDomainData(samples);
+			const rms = Math.sqrt(samples.reduce((sum, s) => sum + s * s, 0) / samples.length);
+			if (ended(rms)) {
+				this.stopSilenceMonitoring();
+				this.callbacks?.onSilence?.();
+			}
+		}, 100);
+	}
+
+	private stopSilenceMonitoring() {
+		if (this.silenceTimer !== null) {
+			clearInterval(this.silenceTimer);
+			this.silenceTimer = null;
+		}
+	}
+
 	private stopLevelMonitoring() {
+		this.stopSilenceMonitoring();
 		if (this.animFrameId !== null) {
 			cancelAnimationFrame(this.animFrameId);
 			this.animFrameId = null;

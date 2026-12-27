@@ -46,7 +46,9 @@ function createSttStore() {
 			connectionHint: isLocal
 				? getLocalSTTConnectionHint(baseUrl, browserOrigin())
 				: undefined,
-			timeoutMs: config.timeoutMs
+			timeoutMs: config.timeoutMs,
+			// On the phone, send as soon as the speaker stops talking.
+			silenceMs: 'UtsuwaSpeechNative' in window ? 1500 : undefined
 		});
 	}
 
@@ -98,7 +100,8 @@ function createSttStore() {
 				},
 				onAudioLevel: (level) => {
 					audioLevel = level;
-				}
+				},
+				onSilence: () => stopListening()
 			});
 
 			if (!started) isListening = false;
