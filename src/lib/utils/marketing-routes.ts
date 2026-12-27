@@ -3,7 +3,8 @@ import type { Locale } from '$lib/paraglide/runtime';
 export const landingLocales = {
 	en: { path: '/', label: 'English', og: 'en_US' },
 	ja: { path: '/ja', label: '日本語', og: 'ja_JP' },
-	ru: { path: '/ru', label: 'Русский', og: 'ru_RU' }
+	ru: { path: '/ru', label: 'Русский', og: 'ru_RU' },
+	es: { path: '/es', label: 'Español', og: 'es_ES' }
 } satisfies Record<Locale, { path: string; label: string; og: string }>;
 
 export function isLandingPath(pathname: string) {

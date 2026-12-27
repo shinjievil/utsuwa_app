@@ -27,6 +27,12 @@ Cada push a `android` compila uno. Está en **Actions > APK de Android > la ejec
 
 Para descargarlo directo desde el teléfono: **Actions > APK de Android > Run workflow**, rama `android`, marca **Publicar también en Releases**.
 
+## Español
+
+Los textos están en `messages/es.json`, que es un archivo solo de este fork. Para activarlo hay líneas cambiadas en `project.inlang/settings.json`, `project.inlang/paraglide.config.js`, `src/lib/utils/marketing-routes.ts` y `src/routes/app/settings/+layout.svelte`.
+
+Cuando el proyecto original agregue textos nuevos, saldrán en inglés hasta traducirlos, y la comprobación `CI` marcará que faltan en `es.json`. El APK se compila igual.
+
 ## Hacer tus cambios
 
 ```bash
