@@ -14,6 +14,7 @@
 	import { composeStory, emptyCard, readableCard, parseCardFile, CARD_FILE_LIMIT, type StoryCard } from '$lib/story/story';
 	import { EXAMPLES } from '$lib/story/examples';
 	import { storyLang, storyStrings } from '$lib/story/strings';
+	import AiCreator from '$lib/story/AiCreator.svelte';
 
 	let nameInput: HTMLInputElement;
 	let duplicate = $state(false);
@@ -135,6 +136,7 @@
 							{#each EXAMPLES[storyLang()] as example (example.name)}
 								<button type="button" class="btn btn-secondary" onclick={() => useCard(example)}>{example.name}</button>
 							{/each}
+							<AiCreator oncreate={useCard} />
 							<label class="btn btn-secondary">{story.import}
 								<input type="file" accept=".png,.json,image/png,application/json" class="story-file" onchange={importCard} />
 							</label>
