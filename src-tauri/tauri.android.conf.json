@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Utsuwa",
+  "identifier": "pe.shinjievil.utsuwa",
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Utsuwa",
+        "url": "/app",
+        "backgroundThrottling": "throttle"
+      }
+    ]
+  },
+  "bundle": {
+    "createUpdaterArtifacts": false,
+    "android": {
+      "minSdkVersion": 26
+    }
+  }
+}

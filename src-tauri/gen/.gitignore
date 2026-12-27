@@ -1,0 +1,3 @@
+# Se regeneran en cada compilación de Android
+/schemas/android-schema.json
+/schemas/mobile-schema.json

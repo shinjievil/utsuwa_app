@@ -1,0 +1,51 @@
+package pe.shinjievil.utsuwa
+
+import android.os.Bundle
+import android.view.View
+import android.webkit.WebView
+import androidx.activity.enableEdgeToEdge
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+
+class MainActivity : TauriActivity() {
+  private val exports by lazy { ExportedFiles(applicationContext) }
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    enableEdgeToEdge()
+    super.onCreate(savedInstanceState)
+    keepClearOfSystemBars()
+    exports.start()
+  }
+
+  /** Tauri llama a esto antes de cargar la interfaz. */
+  override fun onWebViewCreate(webView: WebView) {
+    super.onWebViewCreate(webView)
+    if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
+    val script = assets.open("utsuwa-android.js").bufferedReader().use { it.readText() }
+    WebViewCompat.addDocumentStartJavaScript(webView, script, setOf("*"))
+  }
+
+  override fun onDestroy() {
+    exports.stop()
+    super.onDestroy()
+  }
+
+  /**
+   * Android dibuja la app debajo de la barra de estado, la de navegación y el
+   * teclado. Este margen evita que tapen los botones de arriba y el chat.
+   */
+  private fun keepClearOfSystemBars() {
+    val content = findViewById<View>(android.R.id.content)
+    ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
+      val bars = insets.getInsets(
+        WindowInsetsCompat.Type.systemBars() or
+          WindowInsetsCompat.Type.displayCutout() or
+          WindowInsetsCompat.Type.ime()
+      )
+      view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+      WindowInsetsCompat.CONSUMED
+    }
+  }
+}

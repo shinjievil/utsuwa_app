@@ -62,3 +62,10 @@ pub fn run() {
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
+
+// Android (fork). Va al final para no chocar con las actualizaciones del original.
+#[cfg(any(target_os = "android", test))]
+mod android;
+#[cfg(target_os = "android")]
+#[allow(unused_imports)]
+use android::no_shortcuts as tauri_plugin_global_shortcut;

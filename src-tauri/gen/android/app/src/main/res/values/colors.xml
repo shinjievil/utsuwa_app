@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mismo fondo que la interfaz (t3-canvas en app-theme.css). -->
+    <color name="app_background">#FFFCFCFC</color>
+</resources>

@@ -104,7 +104,10 @@ fn key(root: &Path, staging: Option<&Path>) -> io::Result<LessSafeKey> {
         // key. An interrupted first write only affects its staging directory.
         let temp = dir.join("new.key");
         create_private(&temp, &secret)?;
+        #[cfg(not(target_os = "android"))]
         let published = fs::hard_link(&temp, &path);
+        #[cfg(target_os = "android")]
+        let published = crate::android::publish_file(&temp, &path);
         fs::remove_file(temp)?;
         if let Err(e) = published {
             if e.kind() != io::ErrorKind::AlreadyExists {
