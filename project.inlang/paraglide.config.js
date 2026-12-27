@@ -14,7 +14,7 @@ export default defineConfig({
 		strategy: ['localStorage', 'preferredLanguage', 'baseLocale']
 	})),
 	urlPatterns: [
-		{ pattern: '/', localized: [['ja', '/ja'], ['ru', '/ru'], ['en', '/']] },
+		{ pattern: '/', localized: [['ja', '/ja'], ['ru', '/ru'], ['es', '/es'], ['en', '/']] },
 		{ pattern: '/:path(.*)?', localized: [['en', '/:path(.*)?']] }
 	]
 });

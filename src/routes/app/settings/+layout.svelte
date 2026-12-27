@@ -20,7 +20,8 @@
 	const localeOptions = [
 		{ value: 'en', label: 'English' },
 		{ value: 'ja', label: '日本語' },
-		{ value: 'ru', label: 'Русский' }
+		{ value: 'ru', label: 'Русский' },
+		{ value: 'es', label: 'Español' }
 	] as const;
 	async function changeLocale(next: Locale) {
 		languageError = '';
