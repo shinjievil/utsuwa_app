@@ -31,6 +31,7 @@ class MainActivity : TauriActivity() {
     super.onWebViewCreate(webView)
     speech = SpeechBridge(this, webView) { microphone.launch(Manifest.permission.RECORD_AUDIO) }
       .also { webView.addJavascriptInterface(it, "UtsuwaSpeechNative") }
+    webView.addJavascriptInterface(UpdateBridge(this, webView), "UtsuwaUpdateNative")
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
     val script = assets.open("utsuwa-android.js").bufferedReader().use { it.readText() }
     WebViewCompat.addDocumentStartJavaScript(webView, script, setOf("*"))

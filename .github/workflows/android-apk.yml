@@ -94,6 +94,10 @@ jobs:
           echo "firmado=true" >> "$GITHUB_OUTPUT"
 
       - name: Compilar
+        env:
+          # Para que la app sepa qué versión es y busque las siguientes. No en la de prueba.
+          VITE_FORK_REPO: ${{ github.event_name != 'pull_request' && github.repository || '' }}
+          VITE_FORK_BUILD: ${{ github.run_number }}
         run: pnpm exec tauri android build --apk --target aarch64
 
       - name: Preparar el APK
@@ -201,6 +205,9 @@ jobs:
             patchelf libxdo-dev libssl-dev build-essential gstreamer1.0-plugins-base gstreamer1.0-plugins-good
       - run: pnpm install --frozen-lockfile
       - name: Compilar
+        env:
+          VITE_FORK_REPO: ${{ github.repository }}
+          VITE_FORK_BUILD: ${{ github.run_number }}
         shell: bash
         run: |
           cat > fork.conf.json <<JSON

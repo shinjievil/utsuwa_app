@@ -1,5 +1,6 @@
 import { browser } from '$app/environment';
 import { isTauri } from '$lib/services/platform/platform';
+import { isForkBuild } from '$lib/update/fork';
 
 type UpdateStatus =
 	| 'idle'
@@ -44,7 +45,8 @@ function createUpdaterStore() {
 		errorMessage = null;
 
 		try {
-			const { check } = await import('@tauri-apps/plugin-updater');
+			// Builds of this fork update from its own releases.
+			const { check } = isForkBuild ? await import('$lib/update/fork') : await import('@tauri-apps/plugin-updater');
 			const update = (await check()) as TauriUpdate | null;
 
 			if (update) {
@@ -88,6 +90,13 @@ function createUpdaterStore() {
 						break;
 				}
 			});
+
+			// The fork hands over to Android's installer or the download page.
+			if (isForkBuild) {
+				status = 'idle';
+				dismissed = true;
+				return;
+			}
 
 			status = 'ready';
 			const { relaunch } = await import('@tauri-apps/plugin-process');
