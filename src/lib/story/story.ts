@@ -131,3 +131,34 @@ export function composeStory(card: StoryCard, lang: StoryLang): StorySetup {
 	if (greeting) sections.push(`${labels.opening}:\n${greeting}`);
 	return { systemPrompt: sections.join('\n\n'), customSystemPrompt: RULES[lang], greeting };
 }
+
+const SHEET_KEYS = ['description', 'personality', 'scenario', 'examples', 'opening'] as const;
+
+/**
+ * Reads a composed prompt back into its sections, so a character can be edited.
+ * Text that is under no label (a hand-edited prompt) is kept as background.
+ */
+export function decomposeStory(systemPrompt: string, greeting: string, fallback: StoryLang): { card: StoryCard; lang: StoryLang } {
+	const card = emptyCard();
+	const parts: Record<string, string[]> = {};
+	let lang = fallback;
+	let key: (typeof SHEET_KEYS)[number] = 'description';
+	for (const line of systemPrompt.split('\n')) {
+		let labelled = false;
+		for (const candidate of ['es', 'en'] as const) {
+			const found = SHEET_KEYS.find((name) => line === `${LABELS[candidate][name]}:`);
+			if (found) {
+				key = found;
+				lang = candidate;
+				labelled = true;
+				break;
+			}
+		}
+		if (!labelled) (parts[key] ??= []).push(line);
+	}
+	for (const name of ['description', 'personality', 'scenario', 'examples'] as const) {
+		card[name] = (parts[name] ?? []).join('\n').trim();
+	}
+	card.greeting = greeting;
+	return { card, lang };
+}

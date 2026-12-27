@@ -11,6 +11,7 @@
 	import Button from '$lib/components/ui/Button.svelte';
 	import { createPersonaPageState } from './persona-page.svelte';
 	import { profilesEnabled } from '$lib/profiles/runtime';
+	import StorySheet from '$lib/story/StorySheet.svelte';
 	import AvatarGallery from './AvatarGallery.svelte';
 	import StatsPanel from './StatsPanel.svelte';
 	import { m } from '$lib/paraglide/messages';
@@ -57,10 +58,14 @@
 						</div>
 					</SettingsSection>
 					<SettingsSection title={m.app_set_appearance()}><AvatarGallery {page} /></SettingsSection>
-					<SettingsSection title={m.app_set_personality()} description={m.app_set_personality_desc()}>
-						<label class="sr-only" for="character-personality">{m.app_set_core_personality()}</label>
-						<textarea id="character-personality" class="settings-field" bind:value={page.formSystemPrompt} rows="6" onblur={page.saveSystemPrompt} placeholder={m.app_set_personality_placeholder()}></textarea>
-					</SettingsSection>
+					{#if characterStore.state.storyMode}
+						<StorySheet />
+					{:else}
+						<SettingsSection title={m.app_set_personality()} description={m.app_set_personality_desc()}>
+							<label class="sr-only" for="character-personality">{m.app_set_core_personality()}</label>
+							<textarea id="character-personality" class="settings-field" bind:value={page.formSystemPrompt} rows="6" onblur={page.saveSystemPrompt} placeholder={m.app_set_personality_placeholder()}></textarea>
+						</SettingsSection>
+					{/if}
 					<SettingsSection title={m.app_set_system_prompt()} description={m.app_set_system_prompt_desc()}>
 						{#snippet actions()}
 							{#if page.formCustomSystemPrompt.trim()}<Button variant="ghost" size="sm" onclick={() => (page.resetPromptOpen = true)}>{m.app_set_reset_to_default()}</Button>

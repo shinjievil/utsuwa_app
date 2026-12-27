@@ -17,7 +17,7 @@ export type NewProfile = {
 	avatar: string;
 	mode: AppMode;
 	story?: StorySetup;
-	provider?: { id: string; apiKey?: string; baseUrl?: string };
+	provider?: { id: string; apiKey?: string; baseUrl?: string; model?: string };
 } | { name: string; backup: string; member?: number } | {
 	name: string;
 	// Recovery uses this module before a live database is bound. The file
@@ -83,13 +83,20 @@ async function prepareProfile(draft: NewProfile, publish: Publish) {
 			// Copy only the selected connection. No model, voice, cached model
 			// metadata, generation options or other providers follow it.
 			if (draft.provider) {
-				const { id: provider, apiKey, baseUrl } = draft.provider;
+				const { id: provider, apiKey, baseUrl, model } = draft.provider;
 				const settings = JSON.stringify({
 					addedProviders: { [provider]: true },
 					providerConfigs: { [provider]: { apiKey, baseUrl } }
 				});
 				localStorage.setItem(names.localStorage.settings, settings);
 				if (localStorage.getItem(names.localStorage.settings) !== settings) throw new Error('Provider save failed');
+				// A story starts talking right away, so its chat comes switched on.
+				if (draft.story) {
+					const chat = names.localStorageModulePrefix + 'consciousness';
+					const value = JSON.stringify({ enabled: true, configured: true, settings: { activeProvider: provider, activeModel: model ?? '' } });
+					localStorage.setItem(chat, value);
+					if (localStorage.getItem(chat) !== value) throw new Error('Provider save failed');
+				}
 			}
 		}
 		await inspectProfile(id);

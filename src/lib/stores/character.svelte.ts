@@ -181,6 +181,7 @@ function createCharacterStore() {
 		name?: string;
 		systemPrompt?: string;
 		customSystemPrompt?: string;
+		storyGreeting?: string;
 		extensions?: PersonaExtensions;
 	}): void {
 		state = {
@@ -188,6 +189,7 @@ function createCharacterStore() {
 			...(updates.name !== undefined && { name: updates.name }),
 			...(updates.systemPrompt !== undefined && { systemPrompt: updates.systemPrompt }),
 			...(updates.customSystemPrompt !== undefined && { customSystemPrompt: updates.customSystemPrompt }),
+			...(updates.storyGreeting !== undefined && { storyGreeting: updates.storyGreeting }),
 			...(updates.extensions !== undefined && { extensions: updates.extensions }),
 			updatedAt: new Date()
 		};

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { composeStory, parseCardFile } from './story.ts';
+import { composeStory, decomposeStory, parseCardFile } from './story.ts';
 import { EXAMPLES } from './examples.ts';
 import { parseResponse } from '../ai/response-parser.ts';
 
@@ -45,4 +45,21 @@ test('story replies keep their actions; other modes still drop them', () => {
 	const reply = '*Sonríe* Hola.\n```json\n{"mood_change": null}\n```';
 	assert.equal(parseResponse(reply, 'Akari', true).dialogue, '*Sonríe* Hola.');
 	assert.equal(parseResponse(reply, 'Akari').dialogue, 'Hola.');
+});
+
+test('a composed story can be read back and saved again unchanged', () => {
+	const card = { name: 'Akari', description: 'Vive en el puerto.\nPinta.', personality: 'Alegre', scenario: '', greeting: '¡Hola!', examples: '«Ay, tú»' };
+	for (const lang of ['es', 'en'] as const) {
+		const setup = composeStory(card, lang);
+		const read = decomposeStory(setup.systemPrompt, setup.greeting, 'es');
+		assert.equal(read.lang, lang);
+		assert.deepEqual({ ...read.card, name: card.name }, card);
+		assert.deepEqual(composeStory({ ...read.card, name: card.name }, read.lang), setup);
+	}
+});
+
+test('a hand-written prompt is kept as background', () => {
+	const { card, lang } = decomposeStory('Eres una bruja.\nVives sola.', '', 'es');
+	assert.equal(card.description, 'Eres una bruja.\nVives sola.');
+	assert.equal(lang, 'es');
 });

@@ -7,6 +7,7 @@
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import { LLM_PROVIDERS } from '$lib/services/providers/registry';
 	import { settingsStore } from '$lib/stores/settings.svelte';
+	import { modulesStore } from '$lib/stores/modules.svelte';
 	import { vrmGalleryStore } from '$lib/stores/vrm-gallery.svelte';
 	import { profileManager, profileError } from './manager.svelte';
 	import { SwitchFailure } from './coordination';
@@ -61,6 +62,17 @@
 		} catch { return ''; }
 	});
 
+	const activeChat = $derived(modulesStore.getModuleSettings('consciousness'));
+
+	// A new companion starts with no chat. For a story, offer the one in use.
+	function chooseMode(next: AppMode | 'story') {
+		mode = next;
+		const current = activeChat.activeProvider;
+		if (next !== 'story' || !current || !providers.some(p => p.id === current)) return;
+		reuse = true;
+		selected = current;
+	}
+
 	$effect(() => {
 		if (duplicate && nameInput) {
 			nameInput.focus({ preventScroll: true });
@@ -76,7 +88,8 @@
 				name: name.trim(), avatar,
 				mode: mode === 'story' ? 'companion' : mode,
 				story: mode === 'story' ? composeStory({ ...card, name: name.trim() }, storyLang()) : undefined,
-				provider: reuse && provider ? { id: provider.id, apiKey: connection.apiKey, baseUrl: connection.baseUrl } : undefined
+				provider: reuse && provider ? { id: provider.id, apiKey: connection.apiKey, baseUrl: connection.baseUrl,
+					model: activeChat.activeProvider === provider.id ? activeChat.activeModel : provider.models?.[0]?.id } : undefined
 			});
 		} catch (e) {
 			if (e instanceof SwitchFailure && e.kind === 'name') duplicate = true;
@@ -125,7 +138,7 @@
 				</fieldset>
 				<div class="mode">
 					<span>{m.app_set_app_mode()}</span>
-					<SegmentedControl label={m.app_set_app_mode()} value={mode} onchange={v => mode = v}
+					<SegmentedControl label={m.app_set_app_mode()} value={mode} onchange={chooseMode}
 						options={[{ value: 'companion', label: m.app_set_mode_companion(), icon: 'sparkles' }, { value: 'dating_sim', label: m.app_set_mode_dating(), icon: 'heart' }, { value: 'story', label: story.mode, icon: 'user' }]} compact />
 				</div>
 				{#if mode === 'story'}
@@ -136,7 +149,7 @@
 							{#each EXAMPLES[storyLang()] as example (example.name)}
 								<button type="button" class="btn btn-secondary" onclick={() => useCard(example)}>{example.name}</button>
 							{/each}
-							<AiCreator oncreate={useCard} />
+							<AiCreator oncreate={card => { useCard(card); chooseMode('story'); }} />
 							<label class="btn btn-secondary">{story.import}
 								<input type="file" accept=".png,.json,image/png,application/json" class="story-file" onchange={importCard} />
 							</label>

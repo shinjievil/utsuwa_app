@@ -225,7 +225,8 @@
 		if (!storyGreeting || totalInteractions > 0) return;
 		greeted = true;
 		untrack(() => {
-			if (chatStore.transcript.length) return;
+			// An edited greeting replaces the old one while nothing else was said.
+			if (chatStore.transcript.some((t) => t.id !== 'story-greeting')) return;
 			chatStore.restoreTranscript([{ id: 'story-greeting', role: 'assistant', content: storyGreeting, timestamp: new Date() }]);
 			latestResponse = storyGreeting;
 		});

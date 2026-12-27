@@ -6,6 +6,7 @@
 	import { CATEGORIES, generatorRequest, langIndex, parseGenerated, randomSelection, toggle, type Selection } from './generate';
 	import { storyLang, storyStrings } from './strings';
 	import type { StoryCard } from './story';
+	import ChatSetup from './ChatSetup.svelte';
 
 	let { oncreate }: { oncreate: (card: StoryCard) => void } = $props();
 
@@ -16,12 +17,19 @@
 	let idea = $state('');
 	let busy = $state(false);
 	let error = $state('');
+	// Stays on while the dialog is open: hiding it at the first typed character
+	// of a key would take the field away.
+	let setup = $state(false);
+	const ready = $derived(open && !!resolveActiveLLM()?.model);
 	let request: AbortController | undefined;
 
 	async function generate() {
 		error = '';
 		const llm = resolveActiveLLM();
-		if (!llm) return void (error = story.noModel);
+		if (!llm?.model) {
+			setup = true;
+			return void (error = story.noModel);
+		}
 		const current = (request = new AbortController());
 		busy = true;
 		const reply = await completeJson({ ...llm, ...generatorRequest(selection, idea, storyLang()), maxTokens: 2000, signal: current.signal });
@@ -36,7 +44,10 @@
 	}
 
 	function onOpenChange(next: boolean) {
-		if (next) return;
+		if (next) {
+			setup = !resolveActiveLLM()?.model;
+			return;
+		}
 		request?.abort();
 		busy = false;
 		error = '';
@@ -55,6 +66,10 @@
 				</header>
 				<Dialog.Description class="description">{story.aiIntro}</Dialog.Description>
 				<input class="settings-field" maxlength="500" dir="auto" placeholder={story.idea} aria-label={story.idea} bind:value={idea} />
+				{#if setup}
+					<ChatSetup />
+					{#if ready}<p class="ready" role="status">{story.chatReady}</p>{/if}
+				{/if}
 				{#each CATEGORIES as category (category.id)}
 					<fieldset>
 						<legend>{category.label[index]}</legend>
@@ -67,7 +82,7 @@
 					</fieldset>
 				{/each}
 				<footer>
-					{#if error}<p role="alert">{error}</p>{/if}
+					{#if error && !ready}<p role="alert">{error}</p>{/if}
 					<button type="button" class="btn btn-secondary" disabled={busy} onclick={() => selection = randomSelection()}>{story.random}</button>
 					<button type="button" class="btn btn-primary" disabled={busy} onclick={generate}>{busy ? story.creating : story.create}</button>
 				</footer>
@@ -90,4 +105,5 @@
 	.chip[aria-pressed=true] { background: var(--accent); color: var(--accent-contrast); }
 	footer { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 0 20px; background: inherit; }
 	p { width: 100%; margin: 0; font-size: 13px; color: var(--color-error-text); }
+	p.ready { color: var(--text-secondary); }
 </style>
