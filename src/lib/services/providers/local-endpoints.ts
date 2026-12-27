@@ -56,12 +56,18 @@ export function isLocalSTTProvider(providerId: string): boolean {
 	return LOCAL_STT_PROVIDERS.has(providerId);
 }
 
+// DeepSeek's speech API is not OpenAI-compatible: the URL is the endpoint itself.
+export function isDeepSeekAsrUrl(url: string): boolean {
+	return trimTrailingSlashes(url).endsWith('/tools/asr');
+}
+
 // OpenAI-compatible STT clients POST to "{base}/audio/transcriptions", so the
 // base must end with "/v1". Local Whisper servers (Speaches, faster-whisper-
 // server, whisper.cpp) mount there; users routinely paste the bare host.
 export function getSTTBaseUrl(providerId: string, baseUrl?: string): string {
 	const cleanUrl = trimTrailingSlashes(baseUrl || DEFAULT_BASE_URLS[providerId] || '');
-	return isLocalSTTProvider(providerId) ? ensureOpenAIPath(cleanUrl) : cleanUrl;
+	if (!isLocalSTTProvider(providerId) || isDeepSeekAsrUrl(cleanUrl)) return cleanUrl;
+	return ensureOpenAIPath(cleanUrl);
 }
 
 export function getLocalSTTConnectionHint(baseUrl?: string, siteOrigin?: string): string {

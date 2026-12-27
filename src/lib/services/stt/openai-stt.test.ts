@@ -187,3 +187,14 @@ test('an abort during mic startup releases the mic once it opens', async () => {
 	assert.equal(openAiSttService.getIsListening(), false);
 	assert.deepEqual([...mic.live], []);
 });
+
+test('a DeepSeek ASR URL is used as is, with the key and only the file', () => {
+	const req = buildTranscriptionRequest(
+		{ baseUrl: 'https://api.deepseek.com/v1/tools/asr', model: 'x', apiKey: 'sk-test', label: 'DeepSeek' },
+		audio,
+		'recording.wav'
+	);
+	assert.equal(req.url, 'https://api.deepseek.com/v1/tools/asr');
+	assert.equal(req.headers.Authorization, 'Bearer sk-test');
+	assert.deepEqual(Object.keys(formToObject(req.body)), ['file']);
+});

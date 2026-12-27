@@ -1,4 +1,5 @@
 import { providerFetch } from '../platform/provider-fetch.ts';
+import { isDeepSeekAsrUrl } from '../providers/local-endpoints.ts';
 import type { SpeechRecognitionCallbacks } from './web-speech';
 
 export interface OpenAiSttConfig {
@@ -41,9 +42,11 @@ export function buildTranscriptionRequest(
 	filename: string
 ): { url: string; headers: Record<string, string>; body: FormData } {
 	const base = config.baseUrl.replace(/\/+$/, '');
+	const deepSeek = isDeepSeekAsrUrl(base);
 	const form = new FormData();
 	form.append('file', audio, filename);
-	form.append('model', config.model);
+	// DeepSeek takes the file alone.
+	if (!deepSeek) form.append('model', config.model);
 
 	const headers: Record<string, string> = {};
 	// Local servers usually need no key; only send auth when one is set.
@@ -51,7 +54,7 @@ export function buildTranscriptionRequest(
 		headers.Authorization = `Bearer ${config.apiKey}`;
 	}
 
-	return { url: `${base}/audio/transcriptions`, headers, body: form };
+	return { url: deepSeek ? base : `${base}/audio/transcriptions`, headers, body: form };
 }
 
 // 16-bit mono PCM WAV. Every Whisper-style endpoint accepts it, so it's the
@@ -186,14 +189,17 @@ class OpenAiSttService {
 		});
 
 		// Set up audio analysis for real levels
-		this.audioContext = new AudioContext();
+		// DeepSeek only accepts WAV or Ogg Opus, so record WAV for it, at 16 kHz
+		// to keep long recordings under its 8 MiB limit.
+		const deepSeek = isDeepSeekAsrUrl(this.config.baseUrl);
+		this.audioContext = new AudioContext(deepSeek ? { sampleRate: 16_000 } : undefined);
 		const source = this.audioContext.createMediaStreamSource(this.stream);
 		this.analyser = this.audioContext.createAnalyser();
 		this.analyser.fftSize = 256;
 		source.connect(this.analyser);
 		this.startLevelMonitoring();
 
-		const mimeType = this.getSupportedMimeType();
+		const mimeType = deepSeek ? undefined : this.getSupportedMimeType();
 		if (!mimeType) {
 			// The Linux AppImage's bundled WebKitGTK has MediaRecorder but encodes
 			// nothing, so record raw PCM and send WAV instead (#277).

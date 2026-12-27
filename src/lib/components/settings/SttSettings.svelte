@@ -67,6 +67,19 @@
 			/>
 		</div>
 		<div class="ai-field">
+			<label class="settings-label" for="stt-local-key">{m.app_set_api_key_optional()}</label>
+			<input
+				id="stt-local-key"
+				type="password"
+				class="settings-field"
+				autocomplete="off"
+				value={settingsStore.getProviderConfig('local-stt').apiKey ?? ''}
+				oninput={(e) => {
+					settingsStore.setProviderConfig('local-stt', { apiKey: e.currentTarget.value.trim() });
+				}}
+			/>
+		</div>
+		<div class="ai-field">
 			<label class="settings-label" for="stt-local-model">{m.app_set_model()}</label>
 			<input
 				id="stt-local-model"
