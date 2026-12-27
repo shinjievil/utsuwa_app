@@ -26,6 +26,7 @@ Una actualización del original llega a `main` y ahí se queda. No entra a `andr
 Cada push a `android` compila uno. Está en **Actions > APK de Android > la ejecución > Artifacts > apk**, dentro de un .zip.
 
 Para descargarlo directo desde el teléfono: **Actions > APK de Android > Run workflow**, rama `android`, marca **Publicar también en Releases**.
+Esa misma release incluye además los instaladores de Windows (`.exe`), Linux (`.AppImage`, `.deb`, `.rpm`) y Mac (`.dmg`). No uses el workflow **Release**: es el del proyecto original y falla en el fork porque pide su clave de firma.
 
 ## Español
 
