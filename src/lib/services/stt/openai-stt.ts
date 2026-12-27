@@ -1,4 +1,6 @@
+import { createSilenceDetector } from './silence.ts';
 import { providerFetch } from '../platform/provider-fetch.ts';
+import { isDeepSeekAsrUrl } from '../providers/local-endpoints.ts';
 import type { SpeechRecognitionCallbacks } from './web-speech';
 
 export interface OpenAiSttConfig {
@@ -13,6 +15,8 @@ export interface OpenAiSttConfig {
 	connectionHint?: string;
 	// Transcription request timeout in ms. Defaults to 30 s.
 	timeoutMs?: number;
+	// Report the end of speech after this much quiet. Unset leaves it to the user.
+	silenceMs?: number;
 }
 
 export const DEFAULT_STT_TIMEOUT_MS = 30_000;
@@ -41,9 +45,11 @@ export function buildTranscriptionRequest(
 	filename: string
 ): { url: string; headers: Record<string, string>; body: FormData } {
 	const base = config.baseUrl.replace(/\/+$/, '');
+	const deepSeek = isDeepSeekAsrUrl(base);
 	const form = new FormData();
 	form.append('file', audio, filename);
-	form.append('model', config.model);
+	// DeepSeek takes the file alone.
+	if (!deepSeek) form.append('model', config.model);
 
 	const headers: Record<string, string> = {};
 	// Local servers usually need no key; only send auth when one is set.
@@ -51,7 +57,7 @@ export function buildTranscriptionRequest(
 		headers.Authorization = `Bearer ${config.apiKey}`;
 	}
 
-	return { url: `${base}/audio/transcriptions`, headers, body: form };
+	return { url: deepSeek ? base : `${base}/audio/transcriptions`, headers, body: form };
 }
 
 // 16-bit mono PCM WAV. Every Whisper-style endpoint accepts it, so it's the
@@ -100,6 +106,7 @@ class OpenAiSttService {
 	private analyser: AnalyserNode | null = null;
 	private audioContext: AudioContext | null = null;
 	private animFrameId: number | null = null;
+	private silenceTimer: ReturnType<typeof setInterval> | null = null;
 	private callbacks: SpeechRecognitionCallbacks | null = null;
 	private abortController: AbortController | null = null;
 	private listening = false;
@@ -186,14 +193,18 @@ class OpenAiSttService {
 		});
 
 		// Set up audio analysis for real levels
-		this.audioContext = new AudioContext();
+		// DeepSeek only accepts WAV or Ogg Opus, so record WAV for it, at 16 kHz
+		// to keep long recordings under its 8 MiB limit.
+		const deepSeek = isDeepSeekAsrUrl(this.config.baseUrl);
+		this.audioContext = new AudioContext(deepSeek ? { sampleRate: 16_000 } : undefined);
 		const source = this.audioContext.createMediaStreamSource(this.stream);
 		this.analyser = this.audioContext.createAnalyser();
 		this.analyser.fftSize = 256;
 		source.connect(this.analyser);
 		this.startLevelMonitoring();
+		this.startSilenceMonitoring();
 
-		const mimeType = this.getSupportedMimeType();
+		const mimeType = deepSeek ? undefined : this.getSupportedMimeType();
 		if (!mimeType) {
 			// The Linux AppImage's bundled WebKitGTK has MediaRecorder but encodes
 			// nothing, so record raw PCM and send WAV instead (#277).
@@ -382,7 +393,34 @@ class OpenAiSttService {
 		}
 	}
 
+	private startSilenceMonitoring() {
+		const silenceMs = this.config?.silenceMs;
+		const analyser = this.analyser;
+		if (!silenceMs || !analyser || !this.callbacks?.onSilence) return;
+
+		const ended = createSilenceDetector(silenceMs, 100);
+		const samples = new Float32Array(analyser.fftSize * 4);
+		analyser.fftSize = samples.length;
+		this.silenceTimer = setInterval(() => {
+			if (!this.listening) return;
+			analyser.getFloatTimeDomainData(samples);
+			const rms = Math.sqrt(samples.reduce((sum, s) => sum + s * s, 0) / samples.length);
+			if (ended(rms)) {
+				this.stopSilenceMonitoring();
+				this.callbacks?.onSilence?.();
+			}
+		}, 100);
+	}
+
+	private stopSilenceMonitoring() {
+		if (this.silenceTimer !== null) {
+			clearInterval(this.silenceTimer);
+			this.silenceTimer = null;
+		}
+	}
+
 	private stopLevelMonitoring() {
+		this.stopSilenceMonitoring();
 		if (this.animFrameId !== null) {
 			cancelAnimationFrame(this.animFrameId);
 			this.animFrameId = null;

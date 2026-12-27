@@ -3,6 +3,8 @@ export interface SpeechRecognitionCallbacks {
 	onEnd: () => void;
 	onError: (error: string) => void;
 	onAudioLevel?: (level: number) => void;
+	// The speaker went quiet after talking (recorded STT with silenceMs set).
+	onSilence?: () => void;
 }
 
 // Type declarations for Web Speech API

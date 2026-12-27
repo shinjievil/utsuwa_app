@@ -101,7 +101,10 @@ No cambies el identificador `pe.shinjievil.utsuwa` después de instalar la app: 
 
 - No hay ventana flotante ni atajos de teclado globales.
 - La app no se actualiza sola: instalas cada APK.
-- La voz necesita una llave de Groq o un servidor propio, en *Settings > STT*.
+- La voz usa el reconocedor del teléfono. Si pones en *Settings > STT* un servidor
+  propio o una llave de Groq u OpenAI, se usa eso. DeepSeek va en el servidor
+  propio: URL `https://api.deepseek.com/v1/tools/asr` y tu llave.
+- El mensaje se envía solo cuando dejas de hablar (o al tocar el botón de parar).
 - Las exportaciones van a **Descargas/Utsuwa** (Android 10 o superior).
 - Solo teléfonos de 64 bits (arm64), con Android 8 o superior.
 

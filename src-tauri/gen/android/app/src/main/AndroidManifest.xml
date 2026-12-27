@@ -6,6 +6,13 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
+    <!-- Desde Android 11 hay que declararlo para ver el reconocedor de voz. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
     <!-- appLabel sale de app/build.gradle.kts: cambia en la versión de prueba. -->
     <application
         android:icon="@mipmap/ic_launcher"
