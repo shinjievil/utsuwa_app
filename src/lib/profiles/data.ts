@@ -8,6 +8,7 @@ import type { AppMode } from '$lib/types/character';
 import { pauseRestoredActions } from './restored-actions';
 import { restoreBackup } from './backup';
 import { ORIGINAL, type Profile } from './catalog';
+import type { StorySetup } from '$lib/story/story';
 import { inspectProfile } from './directory';
 import { profileState, setProfileState, withCreationLock } from './profile-state';
 
@@ -15,6 +16,7 @@ export type NewProfile = {
 	name: string;
 	avatar: string;
 	mode: AppMode;
+	story?: StorySetup;
 	provider?: { id: string; apiKey?: string; baseUrl?: string };
 } | { name: string; backup: string; member?: number } | {
 	name: string;
@@ -66,6 +68,12 @@ async function prepareProfile(draft: NewProfile, publish: Publish) {
 			state.systemPrompt = state.systemPrompt.replace('named Utsuwa', 'named {{char}}');
 			state.appMode = draft.mode;
 			if (draft.mode === 'companion') state.relationshipStage = 'companion';
+			if (draft.story) {
+				state.systemPrompt = draft.story.systemPrompt;
+				state.customSystemPrompt = draft.story.customSystemPrompt;
+				state.storyGreeting = draft.story.greeting;
+				state.storyMode = true;
+			}
 			state.lastInteraction = new Date();
 			await destination.characterStates.add(state);
 			const gallery = localforage.createInstance(names.localforage.vrm);

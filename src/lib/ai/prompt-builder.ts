@@ -322,7 +322,7 @@ Energy: ${energyDesc} (${ctx.state.energy}/100)
 
 	// Simple instructions (no relationship mechanics)
 	parts.push(`<instructions>
-Respond naturally as ${ctx.persona.name}. Write only your own spoken reply. Never write the user's lines, transcript labels (like "${ctx.persona.name}:" or their name), or third-person notes about them. Observations go in the JSON only.
+Respond naturally as ${ctx.persona.name}. ${ctx.state.storyMode ? 'Write only your own part: your words, and your actions between *asterisks*.' : 'Write only your own spoken reply.'} Never write the user's lines, transcript labels (like "${ctx.persona.name}:" or their name), or third-person notes about them. Observations go in the JSON only.
 
 ${buildReminderInstruction()}
 

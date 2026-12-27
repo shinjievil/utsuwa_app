@@ -1,0 +1,48 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { composeStory, parseCardFile } from './story.ts';
+import { EXAMPLES } from './examples.ts';
+import { parseResponse } from '../ai/response-parser.ts';
+
+const json = { spec: 'chara_card_v2', data: { name: 'Nia', description: 'Exploradora de Ñandú', first_mes: 'Hola {{user}}, soy {{char}}.', scenario: 'La selva' } };
+const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
+
+function png(keyword: string, value: unknown) {
+	const data = Buffer.from(`${keyword}\0${Buffer.from(JSON.stringify(value)).toString('base64')}`, 'latin1');
+	const length = Buffer.alloc(4);
+	length.writeUInt32BE(data.length);
+	return new Uint8Array(Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), length, Buffer.from('tEXt'), data, Buffer.alloc(4)]));
+}
+
+test('reads JSON cards in both layouts and PNG cards', () => {
+	assert.equal(parseCardFile(bytes(json)).description, 'Exploradora de Ñandú');
+	assert.equal(parseCardFile(bytes(json.data)).name, 'Nia');
+	assert.equal(parseCardFile(png('chara', json)).description, 'Exploradora de Ñandú');
+});
+
+test('rejects files that are not character cards', () => {
+	for (const file of [bytes({ hello: 1 }), new TextEncoder().encode('nope'), png('other', json)]) {
+		assert.throws(() => parseCardFile(file), /not-a-card/);
+	}
+});
+
+test('composes the prompt fields and fills the card macros', () => {
+	const story = composeStory(parseCardFile(bytes(json)), 'es');
+	assert.equal(story.greeting, 'Hola tú, soy Nia.');
+	assert.match(story.systemPrompt, /Trasfondo:\nExploradora/);
+	assert.match(story.systemPrompt, /Escenario:\nLa selva/);
+	assert.doesNotMatch(story.systemPrompt, /Personalidad/);
+	assert.match(story.customSystemPrompt, /asteriscos/);
+});
+
+test('every example character is complete in both languages', () => {
+	for (const lang of ['es', 'en'] as const) {
+		for (const card of EXAMPLES[lang]) assert.ok(composeStory(card, lang).greeting && card.scenario);
+	}
+});
+
+test('story replies keep their actions; other modes still drop them', () => {
+	const reply = '*Sonríe* Hola.\n```json\n{"mood_change": null}\n```';
+	assert.equal(parseResponse(reply, 'Akari', true).dialogue, '*Sonríe* Hola.');
+	assert.equal(parseResponse(reply, 'Akari').dialogue, 'Hola.');
+});

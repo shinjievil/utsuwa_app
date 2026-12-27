@@ -52,7 +52,7 @@
 	import { getLLMProvider } from '$lib/services/providers/registry';
 	import { isLocalLLMProvider } from '$lib/services/providers/local-endpoints';
 	import { settingsStore } from '$lib/stores/settings.svelte';
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy, onMount, untrack } from 'svelte';
 	import { sendCompanionMessage, type SendCompanionMessageOptions } from '$lib/services/chat/companion-chat';
 	import { reminderStore } from '$lib/stores/reminders.svelte';
 	import { type PreparedImage } from '$lib/services/storage/keepsakes';
@@ -215,6 +215,21 @@
 			onNewMemory: (m) => (lastNewMemory = m)
 		}, options);
 	}
+
+	// A story character speaks first. Display only: the prompt already carries
+	// the greeting, so it is not sent again as history.
+	let greeted = false;
+	$effect(() => {
+		if (greeted || !characterStore.isReady) return;
+		const { storyGreeting, totalInteractions } = characterStore.state;
+		if (!storyGreeting || totalInteractions > 0) return;
+		greeted = true;
+		untrack(() => {
+			if (chatStore.transcript.length) return;
+			chatStore.restoreTranscript([{ id: 'story-greeting', role: 'assistant', content: storyGreeting, timestamp: new Date() }]);
+			latestResponse = storyGreeting;
+		});
+	});
 
 	// Handle speech bubble hide
 	function handleBubbleHide() {

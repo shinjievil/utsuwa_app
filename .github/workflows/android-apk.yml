@@ -214,6 +214,6 @@ jobs:
         shell: bash
         run: |
           find src-tauri/target -path '*release/bundle/*' -type f \
-            \( -name '*.exe' -o -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \) > instaladores.txt
+            \( -name '*.exe' -o -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \) ! -name 'linuxdeploy*' > instaladores.txt
           test -s instaladores.txt
           while read -r f; do gh release upload "$TAG" "$f" --clobber; done < instaladores.txt

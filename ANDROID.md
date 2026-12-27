@@ -128,3 +128,7 @@ Con el teléfono conectado por USB, `pnpm exec tauri android dev` muestra tus ca
 ## Licencia
 
 Utsuwa usa AGPL-3.0. Si compartes el APK con alguien, tiene que poder obtener el código de esa versión; con este repositorio público alcanza.
+
+## Modo Historia
+
+Al añadir un compañero, **Modo de la app > Historia** crea un personaje de rol con trasfondo, escenario y saludo inicial. Admite fichas PNG o JSON compatibles con SillyTavern. La personalidad y las reglas se editan después en Ajustes > Personaje. Código en `src/lib/story/`.

@@ -84,7 +84,7 @@ export async function processCompanionTurn(input: CompanionTurnInput): Promise<C
 		}
 	}
 
-	const parsed = parseResponse(reminderCleaned, state.name);
+	const parsed = parseResponse(reminderCleaned, state.name, state.storyMode);
 	const dialogue = parsed.dialogue;
 	let llmUpdates = parsed.stateUpdates;
 	let imageSearch = parsed.imageSearch;

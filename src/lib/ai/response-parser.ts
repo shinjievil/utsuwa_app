@@ -214,7 +214,7 @@ function tryParseJson(text: string): LLMStateOutput | null {
 export const STATE_FENCE_OPEN = /```json/i;
 
 // Parse LLM response to extract dialogue and state updates
-export function parseResponse(rawResponse: string, companionName?: string): ParsedResponse {
+export function parseResponse(rawResponse: string, companionName?: string, keepActions = false): ParsedResponse {
 	const raw = stripReasoning(rawResponse);
 	let dialogue = raw.trim();
 	let stateUpdates: Partial<StateUpdates> | null = null;
@@ -252,7 +252,7 @@ export function parseResponse(rawResponse: string, companionName?: string): Pars
 		}
 	}
 
-	dialogue = cleanDialogue(dialogue, companionName);
+	dialogue = cleanDialogue(dialogue, companionName, keepActions);
 	return { dialogue, stateUpdates, ...extractImageIntent(llmOutput), parseError };
 }
 
@@ -386,7 +386,7 @@ function stripTruncatedStateBlock(text: string): string {
 	return text;
 }
 
-function cleanDialogue(text: string, companionName?: string): string {
+function cleanDialogue(text: string, companionName?: string, keepActions = false): string {
 	// Cut runaway output at a leaked stop token and drop stray template tokens.
 	let cleaned = stripControlTokens(text);
 
@@ -402,10 +402,11 @@ function cleanDialogue(text: string, companionName?: string): string {
 	cleaned = cleaned.replace(/\{[^}]*"(?:mood|delta|emotion|action|look|expression)[^}]*\}/gi, '');
 
 	// Markdown bold is emphasis, not an action: keep the words
+	// (story mode narrates with single asterisks, so those stay).
 	cleaned = cleaned.replace(/\*\*([^*\n]+)\*\*/g, '$1');
 
 	// Remove action asterisks (we want dialogue only)
-	cleaned = cleaned.replace(/\*(?=\S)[^*\n]+(?<=\S)\*/g, '');
+	if (!keepActions) cleaned = cleaned.replace(/\*(?=\S)[^*\n]+(?<=\S)\*/g, '');
 
 	// Remove stage directions in parentheses
 	cleaned = cleaned.replace(/\([^)]*(?:smiles|laughs|sighs|blushes|looks|nods)[^)]*\)/gi, '');

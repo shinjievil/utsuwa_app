@@ -95,6 +95,10 @@ export interface CharacterState {
 	// App mode
 	appMode: AppMode;
 
+	// Story mode (fork): keeps *actions* in replies and opens with a greeting
+	storyMode?: boolean;
+	storyGreeting?: string;
+
 	// Derived stage
 	relationshipStage: RelationshipStage;
 	savedDatingSimStage?: RelationshipStage; // Preserved when switching to Companion Mode

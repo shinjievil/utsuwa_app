@@ -11,12 +11,39 @@
 	import { profileManager, profileError } from './manager.svelte';
 	import { SwitchFailure } from './coordination';
 	import type { AppMode } from '$lib/types/character';
+	import { composeStory, emptyCard, readableCard, parseCardFile, CARD_FILE_LIMIT, type StoryCard } from '$lib/story/story';
+	import { EXAMPLES } from '$lib/story/examples';
+	import { storyLang, storyStrings } from '$lib/story/strings';
 
 	let nameInput: HTMLInputElement;
 	let duplicate = $state(false);
 	let footer = $state<HTMLElement>();
 	let name = $state('');
-	let mode = $state<AppMode>('companion');
+	let mode = $state<AppMode | 'story'>('companion');
+	let card = $state<StoryCard>(emptyCard());
+	let cardError = $state('');
+	const story = storyStrings();
+	const storyFields = [['description', 3], ['personality', 2], ['scenario', 2], ['greeting', 3]] as const;
+
+	function useCard(next: StoryCard) {
+		card = readableCard(next, storyLang());
+		name = next.name;
+		duplicate = false;
+		cardError = '';
+	}
+
+	async function importCard(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		input.value = '';
+		if (!file) return;
+		if (file.size > CARD_FILE_LIMIT) return void (cardError = story.tooBig);
+		try {
+			useCard(parseCardFile(new Uint8Array(await file.arrayBuffer())));
+		} catch {
+			cardError = story.notCard;
+		}
+	}
 	let avatar = $state('default-sample-b');
 	let reuse = $state(false);
 	let selected = $state('');
@@ -45,7 +72,9 @@
 		error = '';
 		try {
 			await profileManager.create({
-				name: name.trim(), avatar, mode,
+				name: name.trim(), avatar,
+				mode: mode === 'story' ? 'companion' : mode,
+				story: mode === 'story' ? composeStory({ ...card, name: name.trim() }, storyLang()) : undefined,
 				provider: reuse && provider ? { id: provider.id, apiKey: connection.apiKey, baseUrl: connection.baseUrl } : undefined
 			});
 		} catch (e) {
@@ -57,7 +86,7 @@
 
 <Dialog.Root onOpenChange={open => {
 	if (!open) return;
-	name = ''; duplicate = false; mode = 'companion'; avatar = 'default-sample-b'; reuse = false; selected = ''; error = '';
+	name = ''; duplicate = false; mode = 'companion'; card = emptyCard(); cardError = ''; avatar = 'default-sample-b'; reuse = false; selected = ''; error = '';
 }}>
 	<Dialog.Trigger class="btn btn-primary"><Icon name="plus" size={15}/>{m.app_profile_add()}</Dialog.Trigger>
 	<Dialog.Portal>
@@ -96,8 +125,28 @@
 				<div class="mode">
 					<span>{m.app_set_app_mode()}</span>
 					<SegmentedControl label={m.app_set_app_mode()} value={mode} onchange={v => mode = v}
-						options={[{ value: 'companion', label: m.app_set_mode_companion(), icon: 'sparkles' }, { value: 'dating_sim', label: m.app_set_mode_dating(), icon: 'heart' }]} compact />
+						options={[{ value: 'companion', label: m.app_set_mode_companion(), icon: 'sparkles' }, { value: 'dating_sim', label: m.app_set_mode_dating(), icon: 'heart' }, { value: 'story', label: story.mode, icon: 'user' }]} compact />
 				</div>
+				{#if mode === 'story'}
+					<fieldset>
+						<legend>{story.mode}</legend>
+						<p>{story.intro}</p>
+						<div class="story-sources">
+							{#each EXAMPLES[storyLang()] as example (example.name)}
+								<button type="button" class="btn btn-secondary" onclick={() => useCard(example)}>{example.name}</button>
+							{/each}
+							<label class="btn btn-secondary">{story.import}
+								<input type="file" accept=".png,.json,image/png,application/json" class="story-file" onchange={importCard} />
+							</label>
+						</div>
+						{#if cardError}<p role="alert">{cardError}</p>{/if}
+						{#each storyFields as [key, rows] (key)}
+							<label class="field">{story[key]}
+								<textarea class="settings-field" {rows} maxlength="6000" dir="auto" bind:value={card[key]}></textarea>
+							</label>
+						{/each}
+					</fieldset>
+				{/if}
 				<fieldset>
 					<legend>{m.app_profile_provider()}</legend>
 					{#if providers.length}
@@ -137,6 +186,9 @@
 	.avatar[aria-pressed=true] { background: var(--control-selected); }
 	.avatar img { width: 64px; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-control); }
 	.check { display: grid; place-items: center; position: absolute; right: 6px; top: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--accent-contrast); }
+	.story-sources { display: flex; flex-wrap: wrap; gap: 8px; }
+	.story-file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+	textarea { resize: vertical; line-height: 1.5; }
 	.option { display: flex; gap: 8px; align-items: center; min-height: 28px; cursor: pointer; }
 	p[role=alert] { color: var(--color-error-text); }
 	#companion-name-error { margin-top: -10px; }

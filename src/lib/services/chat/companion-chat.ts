@@ -670,7 +670,8 @@ export async function sendCompanionMessage(
 			}
 
 			if (speechState?.enabled && !streamingTTS) {
-				ttsStore.speak(displayDialogue, ttsOptions);
+				// Story mode narrates between *asterisks*; only speak the dialogue.
+				ttsStore.speak(characterStore.state.storyMode ? displayDialogue.replace(/\*[^*\n]+\*/g, '').trim() : displayDialogue, ttsOptions);
 			}
 		}
 
@@ -680,7 +681,7 @@ export async function sendCompanionMessage(
 		if (signal.aborted) {
 			if (finishedReply !== undefined) {
 				const { cleanedText } = extractReminderTags(finishedReply);
-				chatStore.updateLastMessage(parseResponse(cleanedText, characterStore.state.name).dialogue);
+				chatStore.updateLastMessage(parseResponse(cleanedText, characterStore.state.name, characterStore.state.storyMode).dialogue);
 			}
 			chatHintStore.showHint(signal.reason instanceof Error ? signal.reason.message : 'Stopped');
 		} else {
