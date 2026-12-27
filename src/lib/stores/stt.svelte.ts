@@ -167,8 +167,9 @@ function createSttStore() {
 		if (!browser) return false;
 		// A local or Groq server works on any platform if a mic is available
 		if (useOpenAiStt && openAiSttService.isSupported()) return true;
-		// Web Speech only works in browsers (not Tauri's webview)
-		if (!isTauri() && webSpeechService.isSupported()) return true;
+		// Web Speech only works in browsers (not Tauri's webview). The Android app
+		// provides it through the phone's own recognizer.
+		if ((!isTauri() || 'UtsuwaSpeechNative' in window) && webSpeechService.isSupported()) return true;
 		return false;
 	}
 

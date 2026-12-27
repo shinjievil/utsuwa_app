@@ -1,8 +1,10 @@
 package pe.shinjievil.utsuwa
 
+import android.Manifest
 import android.os.Bundle
 import android.view.View
 import android.webkit.WebView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -11,6 +13,11 @@ import androidx.webkit.WebViewFeature
 
 class MainActivity : TauriActivity() {
   private val exports by lazy { ExportedFiles(applicationContext) }
+  private var speech: SpeechBridge? = null
+  private val microphone =
+    registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+      speech?.onMicrophonePermission(granted)
+    }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
@@ -22,6 +29,8 @@ class MainActivity : TauriActivity() {
   /** Tauri llama a esto antes de cargar la interfaz. */
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
+    speech = SpeechBridge(this, webView) { microphone.launch(Manifest.permission.RECORD_AUDIO) }
+      .also { webView.addJavascriptInterface(it, "UtsuwaSpeechNative") }
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
     val script = assets.open("utsuwa-android.js").bufferedReader().use { it.readText() }
     WebViewCompat.addDocumentStartJavaScript(webView, script, setOf("*"))
@@ -29,6 +38,7 @@ class MainActivity : TauriActivity() {
 
   override fun onDestroy() {
     exports.stop()
+    speech?.release()
     super.onDestroy()
   }
 
