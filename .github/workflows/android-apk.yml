@@ -161,7 +161,7 @@ jobs:
   # actualizaciones (esa clave es del proyecto original) y apuntan a este fork,
   # para que una actualización ajena no reemplace tus cambios.
   escritorio:
-    needs: publicar
+    needs: [apk, publicar]
     strategy:
       fail-fast: false
       matrix:
