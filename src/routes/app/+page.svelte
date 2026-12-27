@@ -32,6 +32,7 @@
 	});
 	import SpeechBubble from '$lib/components/chat/SpeechBubble.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
+	import { chatDraftStore } from '$lib/stores/chat-draft.svelte';
 	import ChatWindow from '$lib/components/chat/ChatWindow.svelte';
 	import { type ThinkingPhase } from '$lib/services/chat/chat-phase';
 	import ThinkingImages from '$lib/components/chat/ThinkingImages.svelte';
@@ -164,6 +165,9 @@
 		const measure = () => (chatBarClearance = Math.max(0, window.innerHeight - bar.getBoundingClientRect().top));
 		const observer = new ResizeObserver(measure);
 		observer.observe(bar);
+		// The keyboard moves the bar without resizing it, and the layout settles after
+		// the window's resize event, so watch the box that the bar is anchored to.
+		if (bar.offsetParent) observer.observe(bar.offsetParent);
 		window.addEventListener('resize', measure);
 		return () => {
 			observer.disconnect();
@@ -300,7 +304,7 @@
 			<FloatingStatIndicators />
 
 		<!-- Speech Bubble (shows latest response, click to dismiss) -->
-			{#if showBubble && (latestResponse || (isTyping && typingDotsVisible))}
+			{#if showBubble && !(phone.current && chatDraftStore.draft.trim()) && (latestResponse || (isTyping && typingDotsVisible))}
 			<SpeechBubble
 				message={latestResponse}
 				isTyping={isTyping && typingDotsVisible}
