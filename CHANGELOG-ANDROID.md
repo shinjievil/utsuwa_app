@@ -6,6 +6,11 @@ El número después del guion (`0.24.0-25`) es la compilación; cada apartado co
 
 Antes de publicar una versión, anota sus cambios arriba en un apartado `## Próxima versión`; al publicarla, cambia ese título por su número.
 
+## Próxima versión
+
+### Añadido
+- Etiqueta **Historia** junto a los personajes de historia, en la lista de compañeros y en el selector.
+
 ## 0.24.0-30 · 28/12/2026
 
 ### Añadido

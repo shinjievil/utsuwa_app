@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import StoryBadge from '$lib/story/StoryBadge.svelte';
 	import { finishStoryRemoval, isStory, removeStory } from '$lib/story/remove';
 	import { Dialog } from 'bits-ui';
 	import { m } from '$lib/paraglide/messages';
@@ -56,6 +57,7 @@
 				<ProfilePortrait {profile} {active} />
 				<div class="identity">
 					<bdi title={profile.name}>{profile.name}</bdi>
+					<StoryBadge {profile} />
 					{#if active && needsChat}
 						<a class="setup" href={localPath('app', '/settings/llm')}>{m.app_profile_setup_chat()} <Icon name="arrow-right" size={13}/></a>
 					{:else if active}
@@ -80,6 +82,7 @@
 						{#if !profile.blocked}<ProfilePortrait {profile} size={32} />{/if}
 						<div class="identity">
 							<bdi>{profile.name}</bdi>
+							{#if !profile.blocked}<StoryBadge {profile} />{/if}
 							{#if profile.blocked}
 								<span class="setting-desc">{profile.blocked === 'deleting' ? m.app_profile_remove_failed() : m.app_profile_interrupted()}</span>
 							{/if}
