@@ -154,12 +154,26 @@ jobs:
           name: apk
           path: apk
 
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          sparse-checkout: CHANGELOG-ANDROID.md
+          sparse-checkout-cone-mode: false
+          path: notas
+
+      # Las notas salen del apartado de esta versión o, si no, de "Próxima versión".
+      - name: Notas de la versión
+        run: |
+          apartado() { awk -v t="## $1" '/^## / { on = ($0 == t || index($0, t " ") == 1); next } on' notas/CHANGELOG-ANDROID.md; }
+          texto=$(apartado "$VERSION-$GITHUB_RUN_NUMBER")
+          [ -n "$texto" ] || texto=$(apartado "Próxima versión")
+          printf '%s\n\nCompilado desde la rama android, commit %s.\n' "$texto" "$GITHUB_SHA" > notas.md
+
       - name: Crear la release
         run: |
           gh release create "android-v$VERSION-$GITHUB_RUN_NUMBER" apk/*.apk \
             --target "$GITHUB_SHA" \
             --title "Utsuwa $VERSION ($GITHUB_RUN_NUMBER)" \
-            --notes "Compilado desde la rama android, commit $GITHUB_SHA."
+            --notes-file notas.md
 
   # Instaladores de escritorio en la misma release. Van sin la firma de
   # actualizaciones (esa clave es del proyecto original) y apuntan a este fork,

@@ -2,7 +2,9 @@
 
 Todo lo que este fork agrega sobre [Utsuwa](https://github.com/JuiceBoxxGames/utsuwa) 0.24.0. Los cambios del proyecto original están en [CHANGELOG.md](CHANGELOG.md).
 
-El número después del guion (`0.24.0-25`) es la compilación; cada apartado corresponde a una [release](https://github.com/shinjievil/utsuwa_app/releases).
+El número después del guion (`0.24.0-25`) es la compilación; cada apartado corresponde a una [release](https://github.com/shinjievil/utsuwa_app/releases) y es el texto que aparece en ella.
+
+Antes de publicar una versión, anota sus cambios arriba en un apartado `## Próxima versión`; al publicarla, cambia ese título por su número.
 
 ## 0.24.0-25 · 27/12/2026
 
@@ -41,7 +43,11 @@ El número después del guion (`0.24.0-25`) es la compilación; cada apartado co
 ### Añadido
 - **Crear por IA:** genera un personaje adulto a partir de categorías (género, personalidad, relación, identidad) o al azar.
 
-## 0.24.0-15 y 16 · 27/12/2026
+## 0.24.0-16 · 27/12/2026
+
+Recompilación de la 15, sin cambios.
+
+## 0.24.0-15 · 27/12/2026
 
 ### Añadido
 - **Modo Historia:** personajes de rol con trasfondo, escenario y saludo inicial.
@@ -51,10 +57,14 @@ El número después del guion (`0.24.0-25`) es la compilación; cada apartado co
 ### Corregido
 - Se quitaron de la release archivos sobrantes de la compilación de Linux.
 
-## 0.24.0-11 y 13 · 27/12/2026
+## 0.24.0-13 · 27/12/2026
 
 ### Añadido
-- Instaladores de Windows y Linux en la misma release que el APK. El de macOS solo salió en la compilación 13; en las siguientes publicadas no está.
+- Instaladores de Windows, Linux y macOS en la misma release que el APK. El de macOS no está en las releases siguientes.
+
+## 0.24.0-11 · 27/12/2026
+
+Primer intento de publicar instaladores de escritorio; en esta release solo salió el APK.
 
 ## 0.24.0-9 · 27/12/2026
 
