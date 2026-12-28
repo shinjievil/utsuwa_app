@@ -1,0 +1,28 @@
+# Utsuwa para Android (fork)
+
+Compañero de IA con avatar 3D, basado en [Utsuwa](https://github.com/JuiceBoxxGames/utsuwa) de Juice Boxx Games, con app para Android, español y modo Historia.
+
+**[Descargar la última versión](https://github.com/shinjievil/utsuwa_app/releases/latest)** · [Cambios](../CHANGELOG-ANDROID.md) · [Guía de Android y desarrollo](../ANDROID.md) · [README del proyecto original](../README.md)
+
+## Qué agrega este fork
+
+| Función | Dónde está |
+| --- | --- |
+| App para Android y actualizaciones desde la app | **Acerca de > Buscar actualizaciones** |
+| Interfaz en español | Selector de idioma en Ajustes |
+| Modo Historia, con ejemplos, fichas importadas y **Crear por IA** | **Añadir compañero > Historia** |
+| Edición de la ficha de la historia | **Ajustes > Personaje** |
+| Voces del teléfono, gratis | **Ajustes > Personaje** o voz (TTS) |
+| Voz a texto con el teléfono, DeepSeek o servidor propio | **Ajustes > STT** |
+
+## Instalar
+
+1. En [Releases](https://github.com/shinjievil/utsuwa_app/releases/latest), descarga el archivo `.apk` (Android), `.exe` (Windows) o `.AppImage`, `.deb`, `.rpm` (Linux).
+2. En Android, permite instalar apps desde el navegador cuando lo pida.
+3. Para usar el chat, elige un proveedor y pon tu clave en **Ajustes > Modelo LLM**.
+
+Requiere un teléfono de 64 bits con Android 8 o superior. Instala las versiones nuevas encima, sin desinstalar, para conservar tus datos.
+
+## Licencia
+
+[AGPL-3.0](../LICENSE), igual que el proyecto original.

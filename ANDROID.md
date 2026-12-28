@@ -77,15 +77,16 @@ Para arrepentirte a mitad de camino: `git merge --abort`. Para deshacer una actu
 
 ## Qué se tocó del original
 
-Tres archivos, once líneas agregadas y ninguna modificada:
+Las primeras versiones casi no tocaban archivos del original. El español, la voz y el modo Historia sí los modifican, sobre todo en:
 
-| Archivo | Cambio |
-| --- | --- |
-| `src-tauri/src/lib.rs` | Un bloque al final que carga `android.rs` y reemplaza los atajos globales, que no existen en Android |
-| `src-tauri/src/recovery.rs` | En Android, la llave de los respaldos se guarda sin enlace duro, porque el sistema los prohíbe |
-| `src-tauri/capabilities/default.json` | Se limita a escritorio |
+- `src/lib/profiles/` (crear compañeros)
+- `src/lib/ai/` y `src/lib/services/` (respuestas, voz y voz a texto)
+- `src/routes/app/` y `src/lib/components/` (pantallas)
+- `src-tauri/src/` y `src-tauri/capabilities/default.json` (Rust y permisos)
 
-El resto son archivos que el original no tiene:
+Ahí pueden salir conflictos al traer una actualización. La lista exacta: `git diff --stat origin/main android`.
+
+Archivos que el original no tiene:
 
 | Ruta | Para qué |
 | --- | --- |
@@ -95,13 +96,16 @@ El resto son archivos que el original no tiene:
 | `src-tauri/gen/android/` | Proyecto de Android Studio. Tu Kotlin va aquí, y en `app/src/main/assets/utsuwa-android.js` el JavaScript que se carga antes que la interfaz |
 | `.github/workflows/android-apk.yml` | Compilación del APK |
 | `scripts/android/` | Creación de la llave |
+| `src/lib/story/`, `src/lib/update/` | Modo Historia y actualizaciones |
+| `messages/es.json` | Textos en español |
+| `.github/README.md`, `CHANGELOG-ANDROID.md` | Presentación y cambios del fork |
 
 No cambies el identificador `pe.shinjievil.utsuwa` después de instalar la app: Android la trataría como otra distinta.
 
 ## Diferencias con la versión de PC
 
 - No hay ventana flotante ni atajos de teclado globales.
-- La app no se actualiza sola: instalas cada APK.
+- La app avisa de versiones nuevas; tú confirmas la instalación.
 - La voz usa el reconocedor del teléfono. Si pones en *Settings > STT* un servidor
   propio o una llave de Groq u OpenAI, se usa eso. DeepSeek va en el servidor
   propio: URL `https://api.deepseek.com/v1/tools/asr` y tu llave.

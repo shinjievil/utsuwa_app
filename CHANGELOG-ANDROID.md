@@ -1,0 +1,73 @@
+# Cambios de este fork
+
+Todo lo que este fork agrega sobre [Utsuwa](https://github.com/JuiceBoxxGames/utsuwa) 0.24.0. Los cambios del proyecto original están en [CHANGELOG.md](CHANGELOG.md).
+
+El número después del guion (`0.24.0-25`) es la compilación; cada apartado corresponde a una [release](https://github.com/shinjievil/utsuwa_app/releases).
+
+## 0.24.0-25 · 27/12/2026
+
+### Añadido
+- **Voz del teléfono:** voces de Android para que el personaje hable, gratis y sin clave. Cada compañero guarda la suya (**Ajustes > Personaje**).
+
+### Cambiado
+- Los personajes de historia nuevos se crean en modo simulador de citas. Si la ficha describe a un menor, quedan en modo compañero.
+- En las historias el diálogo va en **negrita** y las acciones en *cursiva*; la voz lee solo el diálogo.
+- El globo de respuesta muestra ese formato en las historias.
+
+## 0.24.0-23 · 27/12/2026
+
+### Corregido
+- En Android el botón **Buscar actualizaciones** de **Acerca de** estaba oculto.
+
+### Añadido
+- **Acerca de** muestra el número de compilación.
+
+## 0.24.0-21 · 27/12/2026
+
+### Añadido
+- **Ficha de la historia** en **Ajustes > Personaje**: editar trasfondo, personalidad, escenario y saludo, también de personajes ya creados.
+- Configurar el chat desde la misma ventana de **Crear por IA**, sin perder lo escrito.
+
+### Corregido
+- Los personajes de historia nuevos nacían con el chat apagado.
+
+## 0.24.0-19 · 27/12/2026
+
+### Añadido
+- **Actualizaciones desde la app:** aviso al abrir y búsqueda manual. En Android descarga el APK y abre el instalador; en escritorio abre la página de descarga.
+
+## 0.24.0-17 · 27/12/2026
+
+### Añadido
+- **Crear por IA:** genera un personaje adulto a partir de categorías (género, personalidad, relación, identidad) o al azar.
+
+## 0.24.0-15 y 16 · 27/12/2026
+
+### Añadido
+- **Modo Historia:** personajes de rol con trasfondo, escenario y saludo inicial.
+- Personajes de ejemplo: Akari, Dante y Lyra.
+- Importar fichas PNG o JSON compatibles con SillyTavern.
+
+### Corregido
+- Se quitaron de la release archivos sobrantes de la compilación de Linux.
+
+## 0.24.0-11 y 13 · 27/12/2026
+
+### Añadido
+- Instaladores de Windows y Linux en la misma release que el APK. El de macOS solo salió en la compilación 13; en las siguientes publicadas no está.
+
+## 0.24.0-9 · 27/12/2026
+
+### Corregido
+- El globo de respuesta tapaba el cuadro de texto al abrir el teclado.
+
+## 0.24.0-7 · 27/12/2026
+
+Primera versión del fork.
+
+### Añadido
+- **App para Android** (arm64, Android 8 o superior), instalable junto a una versión de prueba.
+- Compilación y publicación automáticas con GitHub Actions, firmadas con llave propia.
+- **Idioma español.**
+- **Voz a texto:** reconocedor del teléfono cuando no hay clave ni servidor, clave de API para el servidor propio y compatibilidad con DeepSeek.
+- El mensaje de voz se envía solo cuando dejas de hablar.
