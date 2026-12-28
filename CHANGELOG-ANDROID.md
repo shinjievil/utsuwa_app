@@ -6,7 +6,7 @@ El número después del guion (`0.24.0-25`) es la compilación; cada apartado co
 
 Antes de publicar una versión, anota sus cambios arriba en un apartado `## Próxima versión`; al publicarla, cambia ese título por su número.
 
-## Próxima versión
+## 0.24.0-30 · 28/12/2026
 
 ### Añadido
 - **Bloqueo con huella:** se activa en **Acerca de**. Pide la huella al abrir la app y al volver a ella, sin PIN ni patrón como alternativa.
