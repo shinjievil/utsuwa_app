@@ -6,6 +6,7 @@
 	import { chatDraftStore } from '$lib/stores/chat-draft.svelte';
 	import { chatStore } from '$lib/stores/chat.svelte';
 	import { cancelActiveTurn } from '$lib/services/chat/companion-chat';
+	import PasteImage from './PasteImage.svelte';
 	import { queueFiles, showVisionHint } from './attach-files';
 	import { unlockAudioContext } from '$lib/services/tts';
 	import { type PreparedImage } from '$lib/services/storage/keepsakes';
@@ -96,6 +97,14 @@
 
 	const endHold = () => clearTimeout(holdTimer);
 
+	// Desktop and keyboards that hand the image over on paste.
+	function handlePaste(event: ClipboardEvent) {
+		const files = event.clipboardData?.files;
+		if (overlay || !files?.length || ![...files].some((f) => f.type.startsWith('image/'))) return;
+		event.preventDefault();
+		void queueFiles(files, visionCapable);
+	}
+
 	function handleMicClick() {
 		// The click that ends a long press is not a tap.
 		if (held) return void (held = false);
@@ -137,6 +146,7 @@
 			{/each}
 		</div>
 	{/if}
+	{#if !overlay}<PasteImage {visionCapable} />{/if}
 	<form class="chat-form" onsubmit={handleSubmit}>
 		{#if !overlay}
 			<input
@@ -171,6 +181,7 @@
 					bind:this={textareaRef}
 					bind:value={chatDraftStore.draft}
 					onkeydown={handleKeydown}
+					onpaste={handlePaste}
 					aria-label={m.app_chat_message()}
 					aria-busy={disabled}
 					placeholder={m.app_chat_type_message()}

@@ -46,6 +46,7 @@ class MainActivity : TauriActivity() {
       .also { webView.addJavascriptInterface(it, "UtsuwaSpeechNative") }
     voices = TtsBridge(this, webView).also { webView.addJavascriptInterface(it, "UtsuwaTtsNative") }
     webView.addJavascriptInterface(UpdateBridge(this, webView), "UtsuwaUpdateNative")
+    webView.addJavascriptInterface(ClipboardBridge(this), "UtsuwaClipboardNative")
     appLock.webView = webView
     webView.addJavascriptInterface(appLock, "UtsuwaLockNative")
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return

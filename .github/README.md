@@ -15,6 +15,7 @@ Compañero de IA con avatar 3D, basado en [Utsuwa](https://github.com/JuiceBoxxG
 | Bloqueo de la app con huella | **Acerca de** |
 | Edición de la ficha de la historia | **Ajustes > Personaje** |
 | Eliminar un personaje de historia | **Ajustes > Personaje**, icono del lápiz |
+| Pegar una imagen copiada en el chat | Botón **Pegar imagen** |
 | Voces del teléfono, gratis | **Ajustes > Personaje** o voz (TTS) |
 | Voz a texto con el teléfono, DeepSeek o servidor propio | **Ajustes > STT** |
 
