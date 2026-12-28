@@ -8,6 +8,7 @@ const BUILD = Number(import.meta.env.VITE_FORK_BUILD ?? 0);
 
 /** True in apps built by this fork's release workflow. */
 export const isForkBuild = Boolean(REPO && BUILD);
+export const forkBuild = BUILD;
 
 interface AndroidInstaller {
 	install: (url: string) => void;

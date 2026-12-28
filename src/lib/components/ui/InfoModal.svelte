@@ -6,6 +6,7 @@
 	import { DOCS_URL } from '$lib/config/site';
 	import { isTauri } from '$lib/services/platform/platform';
 	import { updaterStore } from '$lib/stores/updater.svelte';
+	import { forkBuild, isForkBuild } from '$lib/update/fork';
 
 	interface Props {
 		onClose: () => void;
@@ -13,7 +14,8 @@
 
 	let { onClose }: Props = $props();
 
-	const version = `v${import.meta.env.VITE_APP_VERSION}`;
+	// This fork's releases share the upstream version, so show which build this is.
+	const version = `v${import.meta.env.VITE_APP_VERSION}${isForkBuild ? `-${forkBuild}` : ''}`;
 
 	const updateStatusText = $derived.by(() => {
 		switch (updaterStore.status) {

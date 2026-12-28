@@ -55,12 +55,9 @@
 		true
 	);
 
-	// Funciones de escritorio que en el teléfono no hacen nada: la ventana
-	// flotante y el buscador de actualizaciones (apunta a los instaladores de PC).
+	// La ventana flotante es solo de escritorio y en el teléfono no hace nada.
 	const css = `
-		.top-right-buttons .button-row > .btn-primary.btn-icon,
-		.hero-meta > button,
-		.hero > .update-status { display: none !important; }
+		.top-right-buttons .button-row > .btn-primary.btn-icon { display: none !important; }
 	`;
 	const sheet = new CSSStyleSheet();
 	sheet.replaceSync(css);
