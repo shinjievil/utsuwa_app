@@ -1,6 +1,7 @@
 // "Create with AI": builds the request for a new story character and reads the
 // reply. Node-tested module: no $lib imports.
-import { cardFromJson, type StoryCard, type StoryLang } from './story.ts';
+import { cardFromJson, fillMacros, type StoryCard, type StoryLang } from './story.ts';
+import { storyUserName } from './user-name.ts';
 
 type Option = readonly [es: string, en: string];
 
@@ -31,22 +32,24 @@ export function randomSelection(random: () => number = Math.random): Selection {
 	}));
 }
 
-export function generatorRequest(selection: Selection, idea: string, lang: StoryLang) {
+export function generatorRequest(selection: Selection, idea: string, lang: StoryLang, instructions: string) {
 	const index = langIndex(lang);
 	const traits = CATEGORIES.flatMap((category) => {
 		const names = (selection[category.id] ?? []).map((i) => category.options[i]?.[index]).filter(Boolean);
 		return names.length ? [`${category.label[index]}: ${names.join(', ')}`] : [];
 	});
 	if (idea.trim()) traits.push(`Idea: ${idea.trim().slice(0, 500)}`);
-	const system = `You write character sheets for an interactive story. Write every value in ${lang === 'es' ? 'Spanish' : 'English'}.
+	// The user's instructions come first. What follows keeps the reply readable
+	// by the app, and the two limits it never drops.
+	const written = fillMacros(instructions, lang === 'es' ? 'el personaje' : 'the character', storyUserName() || (lang === 'es' ? 'el protagonista' : 'the protagonist'));
+	const system = `${written}
 
-Rules:
-- Invent an original character. Never a real person or an existing franchise character; if asked for one, create an original character with a similar spirit
-- The character and the protagonist are adults (18 or older)
-- Mature themes such as horror, dark drama, story violence and romance between adults are fine, without explicit sexual content or graphic gore
+Write every value in ${lang === 'es' ? 'Spanish' : 'English'}.
+The character and the protagonist are adults (18 or older). Never a real person.
+Refer to the protagonist as {{user}} and to the character by name.
 
 Reply with only one JSON object with these keys:
-"name", "age" (number), "description" (background, 3 to 5 sentences), "personality" (1 or 2 sentences), "scenario" (where the story starts), "greeting" (the character's first message to the protagonist, with actions between *asterisks*).`;
+"name", "age" (number), "description" (background), "personality", "scenario" (where the story starts), "greeting" (the character's first message to the protagonist, with spoken words in **bold** and actions between *asterisks*).`;
 	return { system, user: traits.join('\n') || (lang === 'es' ? 'Sorpréndeme.' : 'Surprise me.') };
 }
 

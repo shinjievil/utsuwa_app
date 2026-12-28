@@ -6,6 +6,16 @@ El número después del guion (`0.24.0-25`) es la compilación; cada apartado co
 
 Antes de publicar una versión, anota sus cambios arriba en un apartado `## Próxima versión`; al publicarla, cambia ese título por su número.
 
+## Próxima versión
+
+### Añadido
+- **Prompts de historia propios:** escribes, o subes en un .txt, el prompt que genera el personaje y el del roleplay. Hay un botón para cargar una plantilla.
+- **Tu nombre en las historias:** reemplaza a `{{user}}` y es el mismo para todas. `{{char}}` es el personaje.
+
+### Cambiado
+- Sin los dos prompts no se pueden crear personajes de historia; la app avisa qué falta. Los personajes ya creados siguen igual.
+- El texto en **negrita** de las historias se ve más grande.
+
 ## 0.24.0-25 · 27/12/2026
 
 ### Añadido

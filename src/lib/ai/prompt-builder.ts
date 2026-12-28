@@ -1,4 +1,5 @@
 import type { LookPrompt } from '../stores/wardrobe-data.ts';
+import { storyUserName } from '../story/user-name.ts';
 import type { AppMode, CharacterState } from '$lib/types/character';
 import type { Fact, SessionSummary, RelevantContext, MemoryBudget } from '../types/memory.ts';
 import { getMemoryBudget } from '../engine/memory-budget.ts';
@@ -322,7 +323,7 @@ Energy: ${energyDesc} (${ctx.state.energy}/100)
 
 	// Simple instructions (no relationship mechanics)
 	parts.push(`<instructions>
-Respond naturally as ${ctx.persona.name}. ${ctx.state.storyMode ? STORY_FORMAT : 'Write only your own spoken reply.'} Never write the user's lines, transcript labels (like "${ctx.persona.name}:" or their name), or third-person notes about them. Observations go in the JSON only.
+Respond naturally as ${ctx.persona.name}. ${ctx.state.storyMode ? storyFormat() : 'Write only your own spoken reply.'} Never write the user's lines, transcript labels (like "${ctx.persona.name}:" or their name), or third-person notes about them. Observations go in the JSON only.
 
 ${buildReminderInstruction()}
 
@@ -383,20 +384,27 @@ OUTPUT FORMAT:
 }
 
 // {{char}} and {{user}}, the two macros character cards from other frontends
-// lean on. There's no user name in the app, so {{user}} stays neutral.
-export function applyPromptMacros(text: string, name: string): string {
+// lean on. Only stories ask for a user name; elsewhere {{user}} stays neutral.
+export function applyPromptMacros(text: string, name: string, user = ''): string {
 	return text.replace(/\{\{\s*(char|user)\s*\}\}/gi, (_, macro: string) =>
-		macro.toLowerCase() === 'char' ? name : 'the user'
+		macro.toLowerCase() === 'char' ? name : user || 'the user'
 	);
+}
+
+const userFor = (ctx: PromptContext) => (ctx.state.storyMode ? storyUserName() : '');
+
+function storyFormat(): string {
+	const user = storyUserName();
+	return user ? `${STORY_FORMAT} The protagonist you are talking with is called ${user}.` : STORY_FORMAT;
 }
 
 function systemRules(ctx: PromptContext, mode: AppMode): string {
 	const custom = ctx.persona.customSystemPrompt?.trim();
-	return custom ? applyPromptMacros(custom, ctx.persona.name) : defaultSystemRules(mode, ctx.persona.name);
+	return custom ? applyPromptMacros(custom, ctx.persona.name, userFor(ctx)) : defaultSystemRules(mode, ctx.persona.name);
 }
 
 function personality(ctx: PromptContext, fallback: string): string {
-	return ctx.persona.systemPrompt ? applyPromptMacros(ctx.persona.systemPrompt, ctx.persona.name) : fallback;
+	return ctx.persona.systemPrompt ? applyPromptMacros(ctx.persona.systemPrompt, ctx.persona.name, userFor(ctx)) : fallback;
 }
 
 // System layer - meta instructions
@@ -702,7 +710,7 @@ Respond as ${ctx.persona.name} would, given:
 - What you remember about them
 - Your core personality
 
-${ctx.state.storyMode ? STORY_FORMAT : 'Write only your own spoken reply;'} never write the user's lines, transcript labels, or third-person notes about them (those go in the JSON only).
+${ctx.state.storyMode ? storyFormat() : 'Write only your own spoken reply;'} never write the user's lines, transcript labels, or third-person notes about them (those go in the JSON only).
 
 ${buildReminderInstruction()}
 

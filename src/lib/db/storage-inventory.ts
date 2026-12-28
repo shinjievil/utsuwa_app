@@ -8,6 +8,9 @@ export const PROFILE_STATE_PREFIX = 'utsuwa.profiles.state.';
 export const DIRECTORY_SIGNAL = 'utsuwa.profiles.revision';
 export const PROFILE_CHANNEL = 'utsuwa.profiles.switch';
 export const DEVICE_HOTKEYS = 'utsuwa.device.hotkeys';
+// Story mode: what the user writes once for every companion.
+export const STORY_PROMPTS = 'utsuwa.story.prompts';
+export const STORY_USER = 'utsuwa.story.user';
 export const PROFILE_PREFIX = 'utsuwa.profile.';
 // Schema 1 allowed multiple personas. Leave that database intact on desktop.
 export const CONVERTED_DB = 'utsuwa.profiles.converted-v1';

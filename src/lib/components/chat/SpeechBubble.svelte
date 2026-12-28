@@ -196,4 +196,6 @@
 			max-width: 220px;
 		}
 	}
+
+	.message :global(strong) { font-size: 1.18em; font-weight: 700; }
 </style>

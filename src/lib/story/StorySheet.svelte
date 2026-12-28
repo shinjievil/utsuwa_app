@@ -2,6 +2,7 @@
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import VoiceSetup from './VoiceSetup.svelte';
 	import { characterStore } from '$lib/stores/character.svelte';
+	import UserName from './UserName.svelte';
 	import { composeStory, decomposeStory, emptyCard } from './story';
 	import { storyLang, storyStrings } from './strings';
 
@@ -24,6 +25,7 @@
 
 <SettingsSection title={story.sheet} description={story.sheetHint}>
 	<div class="ai-fields">
+		<UserName />
 		{#each fields as [key, rows] (key)}
 			<div class="ai-field">
 				<label class="settings-label" for="story-{key}">{story[key]}</label>

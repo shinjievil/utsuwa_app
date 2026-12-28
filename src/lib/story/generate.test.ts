@@ -20,10 +20,11 @@ test('choosing past the limit replaces the oldest choice', () => {
 });
 
 test('the request names the chosen traits and keeps the limits', () => {
-	const { system, user } = generatorRequest({ genre: [5] }, ' un faro ', 'es');
+	const { system, user } = generatorRequest({ genre: [5] }, ' un faro ', 'es', 'Escribe fichas.');
 	assert.equal(user, 'Género: Terror\nIdea: un faro');
 	assert.match(system, /adults/);
-	assert.match(system, /without explicit sexual content/);
+	assert.ok(system.startsWith('Escribe fichas.'));
+	assert.match(system, /Never a real person/);
 });
 
 test('reads a fenced reply and rejects minors or unreadable ones', () => {

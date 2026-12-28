@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { characterStore } from '$lib/stores/character.svelte';
 	import { browser } from '$app/environment';
 	import { m } from '$lib/paraglide/messages';
 	import { chatStore } from '$lib/stores/chat.svelte';
@@ -95,7 +96,7 @@
 		</button>
 	</div>
 
-	<div class="messages" bind:this={messagesEl}>
+	<div class="messages" class:story={characterStore.state.storyMode} bind:this={messagesEl}>
 		{#if visibleMessages.length === 0 && !isTyping}
 			<p class="empty-hint">{m.app_chat_no_messages()}</p>
 		{:else}
@@ -281,6 +282,11 @@
 
 	.bubble :global(strong) {
 		font-weight: 600;
+	}
+
+	.messages.story .bubble :global(strong) {
+		font-size: 1.18em;
+		font-weight: 700;
 	}
 
 	.bubble :global(em) {

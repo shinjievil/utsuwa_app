@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { fillMacros } from '$lib/story/story';
+	import { storyUserName } from '$lib/story/user-name';
+	import { storyLang } from '$lib/story/strings';
 	import WakeLockIndicator from '$lib/components/display/WakeLockIndicator.svelte';
 	import VrmScene from '$lib/components/vrm/VrmScene.svelte';
 	import FloatingStatIndicators from '$lib/components/ui/FloatingStatIndicators.svelte';
@@ -227,8 +230,9 @@
 		untrack(() => {
 			// An edited greeting replaces the old one while nothing else was said.
 			if (chatStore.transcript.some((t) => t.id !== 'story-greeting')) return;
-			chatStore.restoreTranscript([{ id: 'story-greeting', role: 'assistant', content: storyGreeting, timestamp: new Date() }]);
-			latestResponse = storyGreeting;
+			const spoken = fillMacros(storyGreeting, characterStore.state.name, storyUserName() || (storyLang() === 'es' ? 'tú' : 'you'));
+			chatStore.restoreTranscript([{ id: 'story-greeting', role: 'assistant', content: spoken, timestamp: new Date() }]);
+			latestResponse = spoken;
 		});
 	});
 

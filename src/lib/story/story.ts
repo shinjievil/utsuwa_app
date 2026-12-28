@@ -79,57 +79,41 @@ export function parseCardFile(bytes: Uint8Array): StoryCard {
 	}
 }
 
-const RULES: Record<StoryLang, string> = {
-	es: `Esto es una historia de rol interactiva. Interpretas a {{char}} y la otra persona es el protagonista.
-
-REGLAS:
-- Mantente siempre en el personaje de {{char}}, fiel a su ficha y al escenario
-- Escribe en **negrita** todo lo que dices en voz alta, y narra tus acciones, gestos y el ambiente entre *asteriscos*
-- Nunca decidas lo que dice, hace o siente la otra persona
-- Haz avanzar la historia: propón giros y termina dejando algo a lo que responder
-- Responde en el idioma en que te escriban, en 1 a 3 párrafos
-- Nunca escribas contenido sexual o romántico que involucre a menores`,
-	en: `This is an interactive roleplay story. You play {{char}} and the other person is the protagonist.
-
-RULES:
-- Always stay in character as {{char}}, true to the character sheet and the scenario
-- Put everything you say out loud in **bold**, and narrate your actions, gestures and surroundings between *asterisks*
-- Never decide what the other person says, does or feels
-- Move the story forward: offer turns and end with something they can react to
-- Reply in the language they write in, in 1 to 3 paragraphs
-- Never write sexual or romantic content involving minors`
+// The user writes the roleplay prompt; this line is always added after it.
+const FIXED_RULES: Record<StoryLang, string> = {
+	es: 'Nunca escribas contenido sexual o romántico que involucre a menores.',
+	en: 'Never write sexual or romantic content involving minors.'
 };
 
 const LABELS = {
-	es: { description: 'Trasfondo', personality: 'Personalidad', scenario: 'Escenario', examples: 'Ejemplos de cómo habla', opening: 'Ya abriste la historia con este mensaje', you: 'tú' },
-	en: { description: 'Background', personality: 'Personality', scenario: 'Scenario', examples: 'Examples of how they talk', opening: 'You already opened the story with this message', you: 'you' }
+	es: { description: 'Trasfondo', personality: 'Personalidad', scenario: 'Escenario', examples: 'Ejemplos de cómo habla', opening: 'Ya abriste la historia con este mensaje' },
+	en: { description: 'Background', personality: 'Personality', scenario: 'Scenario', examples: 'Examples of how they talk', opening: 'You already opened the story with this message' }
 };
 
 /** The `{{char}}` and `{{user}}` placeholders that character cards use. */
-export const fillMacros = (value: string, name: string, user: string) =>
+export const fillMacros = (value: string, name: string, user = '{{user}}') =>
 	value.replace(/\{\{\s*char\s*\}\}/gi, () => name).replace(/\{\{\s*user\s*\}\}/gi, () => user).trim();
 
 /** Card as shown in the form: placeholders replaced so it reads naturally. */
-export function readableCard(card: StoryCard, lang: StoryLang): StoryCard {
-	const protagonist = lang === 'es' ? 'el protagonista' : 'the protagonist';
+export function readableCard(card: StoryCard): StoryCard {
 	return {
 		name: card.name,
-		description: fillMacros(card.description, card.name, protagonist),
-		personality: fillMacros(card.personality, card.name, protagonist),
-		scenario: fillMacros(card.scenario, card.name, protagonist),
-		greeting: fillMacros(card.greeting, card.name, LABELS[lang].you),
-		examples: fillMacros(card.examples, card.name, protagonist)
+		description: fillMacros(card.description, card.name),
+		personality: fillMacros(card.personality, card.name),
+		scenario: fillMacros(card.scenario, card.name),
+		greeting: fillMacros(card.greeting, card.name),
+		examples: fillMacros(card.examples, card.name)
 	};
 }
 
-export function composeStory(card: StoryCard, lang: StoryLang): StorySetup {
+export function composeStory(card: StoryCard, lang: StoryLang, rules = ''): StorySetup {
 	const labels = LABELS[lang];
-	const greeting = fillMacros(card.greeting, card.name, labels.you);
+	const greeting = fillMacros(card.greeting, card.name);
 	const sections = (['description', 'personality', 'scenario', 'examples'] as const)
 		.filter((key) => card[key].trim())
 		.map((key) => `${labels[key]}:\n${card[key].trim()}`);
 	if (greeting) sections.push(`${labels.opening}:\n${greeting}`);
-	return { systemPrompt: sections.join('\n\n'), customSystemPrompt: RULES[lang], greeting };
+	return { systemPrompt: sections.join('\n\n'), customSystemPrompt: `${rules.trim()}\n\n${FIXED_RULES[lang]}`.trim(), greeting };
 }
 
 const SHEET_KEYS = ['description', 'personality', 'scenario', 'examples', 'opening'] as const;

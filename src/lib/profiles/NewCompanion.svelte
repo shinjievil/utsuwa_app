@@ -16,6 +16,9 @@
 	import { EXAMPLES } from '$lib/story/examples';
 	import { storyLang, storyStrings } from '$lib/story/strings';
 	import AiCreator from '$lib/story/AiCreator.svelte';
+	import UserName from '$lib/story/UserName.svelte';
+	import StoryPrompts from '$lib/story/StoryPrompts.svelte';
+	import { storyPrompts } from '$lib/story/prompts.svelte';
 
 	let nameInput: HTMLInputElement;
 	let duplicate = $state(false);
@@ -28,7 +31,7 @@
 	const storyFields = [['description', 3], ['personality', 2], ['scenario', 2], ['greeting', 3]] as const;
 
 	function useCard(next: StoryCard) {
-		card = readableCard(next, storyLang());
+		card = readableCard(next);
 		name = next.name;
 		duplicate = false;
 		cardError = '';
@@ -93,12 +96,13 @@
 	async function create(event: SubmitEvent) {
 		event.preventDefault();
 		error = '';
+		if (mode === 'story' && !storyPrompts.complete) return void (error = story.missing);
 		try {
 			await profileManager.create({
 				name: name.trim(), avatar,
 				mode: mode !== 'story' ? mode : describesMinor(card) ? 'companion' : 'dating_sim',
 				speech: mode === 'story' ? storyVoice() : undefined,
-				story: mode === 'story' ? composeStory({ ...card, name: name.trim() }, storyLang()) : undefined,
+				story: mode === 'story' ? composeStory({ ...card, name: name.trim() }, storyLang(), storyPrompts.roleplay) : undefined,
 				provider: reuse && provider ? { id: provider.id, apiKey: connection.apiKey, baseUrl: connection.baseUrl,
 					model: activeChat.activeProvider === provider.id ? activeChat.activeModel : provider.models?.[0]?.id } : undefined
 			});
@@ -156,6 +160,8 @@
 					<fieldset>
 						<legend>{story.mode}</legend>
 						<p>{story.intro}</p>
+						<UserName />
+						<StoryPrompts />
 						<div class="story-sources">
 							{#each EXAMPLES[storyLang()] as example (example.name)}
 								<button type="button" class="btn btn-secondary" onclick={() => useCard(example)}>{example.name}</button>

@@ -27,8 +27,8 @@ test('rejects files that are not character cards', () => {
 });
 
 test('composes the prompt fields and fills the card macros', () => {
-	const story = composeStory(parseCardFile(bytes(json)), 'es');
-	assert.equal(story.greeting, 'Hola tú, soy Nia.');
+	const story = composeStory(parseCardFile(bytes(json)), 'es', 'Narra entre *asteriscos*.');
+	assert.equal(story.greeting, 'Hola {{user}}, soy Nia.');
 	assert.match(story.systemPrompt, /Trasfondo:\nExploradora/);
 	assert.match(story.systemPrompt, /Escenario:\nLa selva/);
 	assert.doesNotMatch(story.systemPrompt, /Personalidad/);
@@ -73,4 +73,9 @@ test('a card that describes a child is told apart from adults', () => {
 	const card = (description: string) => ({ name: 'x', description, personality: '', scenario: '', greeting: '', examples: '' });
 	for (const text of ['Tiene 15 años.', 'A 12-year-old girl', 'Edad: 16', 'Es una niña curiosa']) assert.ok(describesMinor(card(text)), text);
 	for (const text of ['Tiene 24 años.', 'Is 27 and works nights', 'Lleva 10 años en el equipo', 'Tiene 2 gatos']) assert.ok(!describesMinor(card(text)), text);
+});
+
+test('a story keeps the written prompt and always adds the limit about minors', () => {
+	const card = EXAMPLES.es[0];
+	assert.match(composeStory(card, 'es', 'Mis reglas.').customSystemPrompt, /^Mis reglas\.\n\n.*menores\.$/);
 });
