@@ -6,6 +6,7 @@
 	import { DOCS_URL } from '$lib/config/site';
 	import { isTauri } from '$lib/services/platform/platform';
 	import { updaterStore } from '$lib/stores/updater.svelte';
+	import FingerprintLock from '$lib/update/FingerprintLock.svelte';
 	import { forkBuild, isForkBuild } from '$lib/update/fork';
 
 	interface Props {
@@ -127,6 +128,8 @@
 				<span class="update-status">{updateStatusText}</span>
 			{/if}
 		</div>
+
+		<FingerprintLock />
 
 		<!-- Links -->
 		<nav class="link-list">

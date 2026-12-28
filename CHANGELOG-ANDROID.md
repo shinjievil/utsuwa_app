@@ -9,6 +9,7 @@ Antes de publicar una versión, anota sus cambios arriba en un apartado `## Pró
 ## Próxima versión
 
 ### Añadido
+- **Bloqueo con huella:** se activa en **Acerca de**. Pide la huella al abrir la app y al volver a ella, sin PIN ni patrón como alternativa.
 - Botón **Eliminar** al editar un personaje de historia (**Ajustes > Personaje**, icono del lápiz).
 
 ## 0.24.0-28 · 28/12/2026

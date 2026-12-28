@@ -15,6 +15,7 @@ class MainActivity : TauriActivity() {
   private val exports by lazy { ExportedFiles(applicationContext) }
   private var speech: SpeechBridge? = null
   private var voices: TtsBridge? = null
+  private val appLock by lazy { AppLock(this) }
   private val microphone =
     registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
       speech?.onMicrophonePermission(granted)
@@ -25,6 +26,17 @@ class MainActivity : TauriActivity() {
     super.onCreate(savedInstanceState)
     keepClearOfSystemBars()
     exports.start()
+    appLock.onCreate()
+  }
+
+  override fun onResume() {
+    super.onResume()
+    appLock.onResume()
+  }
+
+  override fun onStop() {
+    appLock.onStop()
+    super.onStop()
   }
 
   /** Tauri llama a esto antes de cargar la interfaz. */
@@ -34,6 +46,8 @@ class MainActivity : TauriActivity() {
       .also { webView.addJavascriptInterface(it, "UtsuwaSpeechNative") }
     voices = TtsBridge(this, webView).also { webView.addJavascriptInterface(it, "UtsuwaTtsNative") }
     webView.addJavascriptInterface(UpdateBridge(this, webView), "UtsuwaUpdateNative")
+    appLock.webView = webView
+    webView.addJavascriptInterface(appLock, "UtsuwaLockNative")
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
     val script = assets.open("utsuwa-android.js").bufferedReader().use { it.readText() }
     WebViewCompat.addDocumentStartJavaScript(webView, script, setOf("*"))

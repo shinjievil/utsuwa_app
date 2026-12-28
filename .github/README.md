@@ -12,6 +12,7 @@ Compañero de IA con avatar 3D, basado en [Utsuwa](https://github.com/JuiceBoxxG
 | Interfaz en español | Selector de idioma en Ajustes |
 | Modo Historia, con ejemplos, fichas importadas y **Crear por IA** | **Añadir compañero > Historia** |
 | Prompts propios y tu nombre (`{{user}}`) en las historias | **Añadir compañero > Historia** |
+| Bloqueo de la app con huella | **Acerca de** |
 | Edición de la ficha de la historia | **Ajustes > Personaje** |
 | Voces del teléfono, gratis | **Ajustes > Personaje** o voz (TTS) |
 | Voz a texto con el teléfono, DeepSeek o servidor propio | **Ajustes > STT** |
