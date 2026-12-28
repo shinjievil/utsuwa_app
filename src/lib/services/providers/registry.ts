@@ -328,3 +328,15 @@ export function visionDependsOnModel(id: string): boolean {
 	const p = getLLMProvider(id);
 	return p?.isLocal === true || p?.custom === true;
 }
+
+// The phone's own voices: free, and only in the Android app (TtsBridge.kt).
+if (typeof window !== 'undefined' && 'UtsuwaTtsNative' in window) {
+	TTS_PROVIDERS.push({
+		id: 'android-tts',
+		name: 'Voz del teléfono',
+		description: 'Gratis, sin clave: las voces instaladas en Android',
+		category: 'tts',
+		icon: '📱',
+		requiresApiKey: false
+	});
+}

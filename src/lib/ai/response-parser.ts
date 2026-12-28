@@ -401,9 +401,9 @@ function cleanDialogue(text: string, companionName?: string, keepActions = false
 	// Remove any leftover (closed) JSON-like content
 	cleaned = cleaned.replace(/\{[^}]*"(?:mood|delta|emotion|action|look|expression)[^}]*\}/gi, '');
 
-	// Markdown bold is emphasis, not an action: keep the words
-	// (story mode narrates with single asterisks, so those stay).
-	cleaned = cleaned.replace(/\*\*([^*\n]+)\*\*/g, '$1');
+	// Markdown bold is emphasis, not an action: keep the words.
+	// Story mode keeps both: bold is dialogue and *asterisks* are narration.
+	if (!keepActions) cleaned = cleaned.replace(/\*\*([^*\n]+)\*\*/g, '$1');
 
 	// Remove action asterisks (we want dialogue only)
 	if (!keepActions) cleaned = cleaned.replace(/\*(?=\S)[^*\n]+(?<=\S)\*/g, '');

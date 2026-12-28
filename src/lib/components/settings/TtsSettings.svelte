@@ -7,6 +7,7 @@
 	import OpenAIVoice from './OpenAIVoice.svelte';
 	import SettingsSection from './SettingsSection.svelte';
 	import LokutorVoice from './LokutorVoice.svelte';
+	import PhoneVoice from './PhoneVoice.svelte';
 	import { checkTTSProviderHealth } from '$lib/services/providers/health-check';
 	import type { TtsSettingsState } from '$lib/stores/ai-services-settings.svelte';
 	import { m } from '$lib/paraglide/messages';
@@ -49,6 +50,8 @@
 
 				{#if provider?.id === 'lokutor'}
 					<LokutorVoice {state} />
+				{:else if provider?.id === 'android-tts'}
+					<PhoneVoice tts={state} />
 				{:else if !provider?.isLocal}
 					<div class="ai-field">
 						<span class="settings-label">{m.app_set_model()}</span>

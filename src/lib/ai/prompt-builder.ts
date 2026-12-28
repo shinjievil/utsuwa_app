@@ -322,7 +322,7 @@ Energy: ${energyDesc} (${ctx.state.energy}/100)
 
 	// Simple instructions (no relationship mechanics)
 	parts.push(`<instructions>
-Respond naturally as ${ctx.persona.name}. ${ctx.state.storyMode ? 'Write only your own part: your words, and your actions between *asterisks*.' : 'Write only your own spoken reply.'} Never write the user's lines, transcript labels (like "${ctx.persona.name}:" or their name), or third-person notes about them. Observations go in the JSON only.
+Respond naturally as ${ctx.persona.name}. ${ctx.state.storyMode ? STORY_FORMAT : 'Write only your own spoken reply.'} Never write the user's lines, transcript labels (like "${ctx.persona.name}:" or their name), or third-person notes about them. Observations go in the JSON only.
 
 ${buildReminderInstruction()}
 
@@ -352,6 +352,8 @@ In Companion Mode, only mood changes. Energy is tracked by the app. Do NOT sugge
 
 	return parts.join('\n\n');
 }
+
+const STORY_FORMAT = 'Write only your own part. Put every word you say out loud in **bold** and narrate your actions between *asterisks*.';
 
 // The framing and tone rules at the top of the prompt. The user can replace
 // these from the Character page; time, memory, state and the reply contract
@@ -700,7 +702,7 @@ Respond as ${ctx.persona.name} would, given:
 - What you remember about them
 - Your core personality
 
-Write only your own spoken reply; never write the user's lines, transcript labels, or third-person notes about them (those go in the JSON only).
+${ctx.state.storyMode ? STORY_FORMAT : 'Write only your own spoken reply;'} never write the user's lines, transcript labels, or third-person notes about them (those go in the JSON only).
 
 ${buildReminderInstruction()}
 

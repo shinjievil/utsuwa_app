@@ -12,7 +12,7 @@
 	import { profileManager, profileError } from './manager.svelte';
 	import { SwitchFailure } from './coordination';
 	import type { AppMode } from '$lib/types/character';
-	import { composeStory, emptyCard, readableCard, parseCardFile, CARD_FILE_LIMIT, type StoryCard } from '$lib/story/story';
+	import { composeStory, describesMinor, emptyCard, readableCard, parseCardFile, CARD_FILE_LIMIT, type StoryCard } from '$lib/story/story';
 	import { EXAMPLES } from '$lib/story/examples';
 	import { storyLang, storyStrings } from '$lib/story/strings';
 	import AiCreator from '$lib/story/AiCreator.svelte';
@@ -64,6 +64,16 @@
 
 	const activeChat = $derived(modulesStore.getModuleSettings('consciousness'));
 
+	// The voice in use now, or else the phone's own.
+	function storyVoice() {
+		const speech = modulesStore.getModuleSettings('speech');
+		if (modulesStore.isModuleEnabled('speech') && speech.activeProvider) {
+			const config = settingsStore.getProviderConfig(speech.activeProvider);
+			return { id: speech.activeProvider, voiceId: speech.activeVoiceId, model: speech.activeModel, language: speech.activeLanguage, apiKey: config.apiKey, baseUrl: config.baseUrl };
+		}
+		return 'UtsuwaTtsNative' in window ? { id: 'android-tts', language: storyLang() } : undefined;
+	}
+
 	// A new companion starts with no chat. For a story, offer the one in use.
 	function chooseMode(next: AppMode | 'story') {
 		mode = next;
@@ -86,7 +96,8 @@
 		try {
 			await profileManager.create({
 				name: name.trim(), avatar,
-				mode: mode === 'story' ? 'companion' : mode,
+				mode: mode !== 'story' ? mode : describesMinor(card) ? 'companion' : 'dating_sim',
+				speech: mode === 'story' ? storyVoice() : undefined,
 				story: mode === 'story' ? composeStory({ ...card, name: name.trim() }, storyLang()) : undefined,
 				provider: reuse && provider ? { id: provider.id, apiKey: connection.apiKey, baseUrl: connection.baseUrl,
 					model: activeChat.activeProvider === provider.id ? activeChat.activeModel : provider.models?.[0]?.id } : undefined

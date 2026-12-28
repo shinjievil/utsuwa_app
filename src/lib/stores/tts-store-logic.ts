@@ -23,7 +23,7 @@ export interface QueueEngine {
 
 /** Cloud providers need an API key; local endpoints (e.g. Kokoro) don't. */
 export function canSpeak(options: TTSOptions): boolean {
-	if (options.apiKey) return true;
+	if (options.apiKey || options.provider === 'android-tts') return true;
 	return isLocalTTSProvider(options.provider);
 }
 

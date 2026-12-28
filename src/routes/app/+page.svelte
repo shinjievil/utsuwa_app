@@ -323,6 +323,7 @@
 			{#if showBubble && !(phone.current && chatDraftStore.draft.trim()) && (latestResponse || (isTyping && typingDotsVisible))}
 			<SpeechBubble
 				message={latestResponse}
+				formatted={characterStore.state.storyMode}
 				isTyping={isTyping && typingDotsVisible}
 				phase={thinkingPhase}
 				onHide={handleBubbleHide}

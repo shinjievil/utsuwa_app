@@ -131,7 +131,7 @@ Utsuwa usa AGPL-3.0. Si compartes el APK con alguien, tiene que poder obtener el
 
 ## Modo Historia
 
-Al añadir un compañero, **Modo de la app > Historia** crea un personaje de rol con trasfondo, escenario y saludo inicial. Admite fichas PNG o JSON compatibles con SillyTavern. **Crear por IA** genera una ficha a partir de categorías o al azar con el modelo de chat actual. Si el chat no está configurado, se configura ahí mismo. La ficha y las reglas se editan después en Ajustes > Personaje. Código en `src/lib/story/`.
+Al añadir un compañero, **Modo de la app > Historia** crea un personaje de rol con trasfondo, escenario y saludo inicial. Admite fichas PNG o JSON compatibles con SillyTavern. **Crear por IA** genera una ficha a partir de categorías o al azar con el modelo de chat actual. Los personajes de historia se crean en modo simulador de citas (salvo que la ficha describa a un menor), escriben el diálogo en **negrita** y la voz lee solo eso; sin otra voz configurada usan la del teléfono, que se cambia en Ajustes > Personaje. Si el chat no está configurado, se configura ahí mismo. La ficha y las reglas se editan después en Ajustes > Personaje. Código en `src/lib/story/`.
 
 ## Actualizaciones desde la app
 

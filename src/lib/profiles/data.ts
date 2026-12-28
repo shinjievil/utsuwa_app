@@ -18,6 +18,8 @@ export type NewProfile = {
 	mode: AppMode;
 	story?: StorySetup;
 	provider?: { id: string; apiKey?: string; baseUrl?: string; model?: string };
+	/** Story characters start with a voice. */
+	speech?: { id: string; voiceId?: string; model?: string; language?: string; apiKey?: string; baseUrl?: string };
 } | { name: string; backup: string; member?: number } | {
 	name: string;
 	// Recovery uses this module before a live database is bound. The file
@@ -82,21 +84,24 @@ async function prepareProfile(draft: NewProfile, publish: Publish) {
 			profile.avatar = draft.avatar;
 			// Copy only the selected connection. No model, voice, cached model
 			// metadata, generation options or other providers follow it.
-			if (draft.provider) {
-				const { id: provider, apiKey, baseUrl, model } = draft.provider;
-				const settings = JSON.stringify({
-					addedProviders: { [provider]: true },
-					providerConfigs: { [provider]: { apiKey, baseUrl } }
-				});
-				localStorage.setItem(names.localStorage.settings, settings);
-				if (localStorage.getItem(names.localStorage.settings) !== settings) throw new Error('Provider save failed');
-				// A story starts talking right away, so its chat comes switched on.
-				if (draft.story) {
-					const chat = names.localStorageModulePrefix + 'consciousness';
-					const value = JSON.stringify({ enabled: true, configured: true, settings: { activeProvider: provider, activeModel: model ?? '' } });
-					localStorage.setItem(chat, value);
-					if (localStorage.getItem(chat) !== value) throw new Error('Provider save failed');
-				}
+			const save = (key: string, value: string) => {
+				localStorage.setItem(key, value);
+				if (localStorage.getItem(key) !== value) throw new Error('Provider save failed');
+			};
+			const connections = [draft.provider, draft.speech].filter(c => !!c);
+			if (connections.length) {
+				save(names.localStorage.settings, JSON.stringify({
+					addedProviders: Object.fromEntries(connections.map(c => [c.id, true])),
+					providerConfigs: Object.fromEntries(connections.map(c => [c.id, { apiKey: c.apiKey, baseUrl: c.baseUrl }]))
+				}));
+			}
+			// A story starts talking right away, so its chat and voice come switched on.
+			const enable = (module: string, settings: object) =>
+				save(names.localStorageModulePrefix + module, JSON.stringify({ enabled: true, configured: true, settings }));
+			if (draft.story && draft.provider) enable('consciousness', { activeProvider: draft.provider.id, activeModel: draft.provider.model ?? '' });
+			if (draft.speech) {
+				const { id: activeProvider, voiceId, model, language } = draft.speech;
+				enable('speech', { activeProvider, activeVoiceId: voiceId ?? '', activeModel: model ?? '', activeLanguage: language ?? '' });
 			}
 		}
 		await inspectProfile(id);

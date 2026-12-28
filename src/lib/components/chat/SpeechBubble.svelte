@@ -5,8 +5,12 @@
 	import { phaseLabel, type ThinkingPhase } from '$lib/services/chat/chat-phase';
 	import { pop, fadeFast } from '$lib/utils/motion';
 
+	import { renderMarkdown } from './render-markdown';
+
 	interface Props {
 		message: string;
+		/** Show **bold** and *italic* (story replies). */
+		formatted?: boolean;
 		isTyping?: boolean;
 		phase?: ThinkingPhase;
 		onHide?: () => void;
@@ -17,7 +21,7 @@
 		dockOffset?: number;
 	}
 
-	let { message, isTyping = false, phase = 'thinking', onHide, docked = false, dockOffset }: Props = $props();
+	let { message, formatted = false, isTyping = false, phase = 'thinking', onHide, docked = false, dockOffset }: Props = $props();
 
 	const revealSpeedMs = $derived(REVEAL_SPEED_MS[displayStore.textRevealSpeed]);
 
@@ -81,7 +85,7 @@
 							<ShimmerLabel label={phaseLabel(phase)} />
 						</div>
 					{:else}
-						<p class="message"><StreamingText text={message} speedMs={revealSpeedMs} /></p>
+						<p class="message">{#if formatted}{@html renderMarkdown(message)}{:else}<StreamingText text={message} speedMs={revealSpeedMs} />{/if}</p>
 					{/if}
 				</div>
 			{/key}

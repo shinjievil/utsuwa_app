@@ -19,6 +19,7 @@ import { animationLibraryStore } from '$lib/stores/animation-library.svelte';
 import { toPromptActions } from '$lib/stores/animation-library-parser';
 import { getTTSProvider } from '$lib/services/providers/registry';
 import { buildTTSOptions } from '$lib/services/tts/tts-options';
+import { spokenDialogue } from '$lib/story/story';
 import { cleanSpeechMarkers, stripThinkingBlocks } from '$lib/services/tts/chat-text';
 import { completeJson, streamChat } from '$lib/services/llm/transport';
 import { RETRY_DELAYS_MS } from '$lib/services/llm/retry';
@@ -670,8 +671,8 @@ export async function sendCompanionMessage(
 			}
 
 			if (speechState?.enabled && !streamingTTS) {
-				// Story mode narrates between *asterisks*; only speak the dialogue.
-				ttsStore.speak(characterStore.state.storyMode ? displayDialogue.replace(/\*[^*\n]+\*/g, '').trim() : displayDialogue, ttsOptions);
+				// Story mode puts dialogue in bold and narration in *asterisks*.
+				ttsStore.speak(characterStore.state.storyMode ? spokenDialogue(displayDialogue) : displayDialogue, ttsOptions);
 			}
 		}
 

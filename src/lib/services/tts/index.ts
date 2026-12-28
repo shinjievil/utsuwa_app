@@ -118,6 +118,7 @@ export function unlockAudioContext(): void {
 }
 
 // Import individual providers
+import { AndroidTTS } from './android-tts.ts';
 import { ElevenLabsTTS } from './elevenlabs.ts';
 import { FishAudioTTS } from './fish-audio.ts';
 import { LokutorTTS } from './lokutor.ts';
@@ -149,6 +150,10 @@ export function getTTSProvider(options: TTSOptions): ITTSProvider {
 
 	// Create new provider based on type
 	switch (options.provider) {
+		case 'android-tts':
+			currentProvider = new AndroidTTS(options);
+			break;
+
 		case 'elevenlabs':
 			currentProvider = new ElevenLabsTTS(options);
 			break;

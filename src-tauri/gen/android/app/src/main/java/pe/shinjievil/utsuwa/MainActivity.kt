@@ -14,6 +14,7 @@ import androidx.webkit.WebViewFeature
 class MainActivity : TauriActivity() {
   private val exports by lazy { ExportedFiles(applicationContext) }
   private var speech: SpeechBridge? = null
+  private var voices: TtsBridge? = null
   private val microphone =
     registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
       speech?.onMicrophonePermission(granted)
@@ -31,6 +32,7 @@ class MainActivity : TauriActivity() {
     super.onWebViewCreate(webView)
     speech = SpeechBridge(this, webView) { microphone.launch(Manifest.permission.RECORD_AUDIO) }
       .also { webView.addJavascriptInterface(it, "UtsuwaSpeechNative") }
+    voices = TtsBridge(this, webView).also { webView.addJavascriptInterface(it, "UtsuwaTtsNative") }
     webView.addJavascriptInterface(UpdateBridge(this, webView), "UtsuwaUpdateNative")
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
     val script = assets.open("utsuwa-android.js").bufferedReader().use { it.readText() }
@@ -40,6 +42,7 @@ class MainActivity : TauriActivity() {
   override fun onDestroy() {
     exports.stop()
     speech?.release()
+    voices?.release()
     super.onDestroy()
   }
 

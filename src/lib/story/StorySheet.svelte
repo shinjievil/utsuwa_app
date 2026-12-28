@@ -1,5 +1,6 @@
 <script lang="ts">
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
+	import VoiceSetup from './VoiceSetup.svelte';
 	import { characterStore } from '$lib/stores/character.svelte';
 	import { composeStory, decomposeStory, emptyCard } from './story';
 	import { storyLang, storyStrings } from './strings';
@@ -31,3 +32,5 @@
 		{/each}
 	</div>
 </SettingsSection>
+
+<VoiceSetup />

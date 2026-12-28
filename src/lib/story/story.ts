@@ -84,7 +84,7 @@ const RULES: Record<StoryLang, string> = {
 
 REGLAS:
 - Mantente siempre en el personaje de {{char}}, fiel a su ficha y al escenario
-- Narra tus acciones, gestos y el ambiente entre *asteriscos*, y escribe el diálogo sin ellos
+- Escribe en **negrita** todo lo que dices en voz alta, y narra tus acciones, gestos y el ambiente entre *asteriscos*
 - Nunca decidas lo que dice, hace o siente la otra persona
 - Haz avanzar la historia: propón giros y termina dejando algo a lo que responder
 - Responde en el idioma en que te escriban, en 1 a 3 párrafos
@@ -93,7 +93,7 @@ REGLAS:
 
 RULES:
 - Always stay in character as {{char}}, true to the character sheet and the scenario
-- Narrate your actions, gestures and surroundings between *asterisks*, and write dialogue without them
+- Put everything you say out loud in **bold**, and narrate your actions, gestures and surroundings between *asterisks*
 - Never decide what the other person says, does or feels
 - Move the story forward: offer turns and end with something they can react to
 - Reply in the language they write in, in 1 to 3 paragraphs
@@ -162,3 +162,15 @@ export function decomposeStory(systemPrompt: string, greeting: string, fallback:
 	card.greeting = greeting;
 	return { card, lang };
 }
+
+/** What a story reply says out loud: the bold text, or everything but *actions*. */
+export function spokenDialogue(reply: string): string {
+	const bold = [...reply.matchAll(/\*\*([^\n]+?)\*\*/g)].map((match) => match[1].replace(/\*/g, '').trim()).filter(Boolean);
+	return bold.length ? bold.join(' ') : reply.replace(/\*[^*\n]+\*/g, '').trim();
+}
+
+const MINOR =
+	/\b(?:tiene|edad:?|age[d:]?|is)\s+(?:[1-9]|1[0-7])(?!\d)(?!\s*(?:%|[.,]\d|hijos|hijas|gatos|perros|children|cats|dogs))|(?<![\d.,])(?:[1-9]|1[0-7])(?:\s+años de edad|[\s-]years?[\s-]old)|(?<!\p{L})(?:niñ[oa]s?|colegial[ae]s?|menor de edad|schoolgirl|schoolboy|underage|high school student|estudiante de secundaria)(?!\p{L})/iu;
+
+/** A card that describes a child never gets the dating mode. */
+export const describesMinor = (card: StoryCard) => MINOR.test([card.description, card.personality, card.scenario].join('\n'));

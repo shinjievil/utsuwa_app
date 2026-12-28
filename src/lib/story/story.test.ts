@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { composeStory, decomposeStory, parseCardFile } from './story.ts';
+import { composeStory, decomposeStory, describesMinor, spokenDialogue, parseCardFile } from './story.ts';
 import { EXAMPLES } from './examples.ts';
 import { parseResponse } from '../ai/response-parser.ts';
 
@@ -62,4 +62,15 @@ test('a hand-written prompt is kept as background', () => {
 	const { card, lang } = decomposeStory('Eres una bruja.\nVives sola.', '', 'es');
 	assert.equal(card.description, 'Eres una bruja.\nVives sola.');
 	assert.equal(lang, 'es');
+});
+
+test('only the bold dialogue of a story reply is read aloud', () => {
+	assert.equal(spokenDialogue('*Sonríe* **Hola.** *Se sienta* **¿Café?**'), 'Hola. ¿Café?');
+	assert.equal(spokenDialogue('*Sonríe* Hola sin negrita'), 'Hola sin negrita');
+});
+
+test('a card that describes a child is told apart from adults', () => {
+	const card = (description: string) => ({ name: 'x', description, personality: '', scenario: '', greeting: '', examples: '' });
+	for (const text of ['Tiene 15 años.', 'A 12-year-old girl', 'Edad: 16', 'Es una niña curiosa']) assert.ok(describesMinor(card(text)), text);
+	for (const text of ['Tiene 24 años.', 'Is 27 and works nights', 'Lleva 10 años en el equipo', 'Tiene 2 gatos']) assert.ok(!describesMinor(card(text)), text);
 });

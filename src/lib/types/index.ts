@@ -16,7 +16,7 @@ export type LLMProvider =
 	| 'openai-compatible';
 
 // TTS Provider IDs
-export type TTSProvider = 'elevenlabs' | 'openai-tts' | 'fish-audio' | 'lokutor' | 'local-tts' | 'omnivoice';
+export type TTSProvider = 'elevenlabs' | 'openai-tts' | 'fish-audio' | 'lokutor' | 'local-tts' | 'omnivoice' | 'android-tts';
 
 // Provider configuration (stored in settings)
 export interface ProviderConfig {
