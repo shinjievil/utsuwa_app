@@ -14,6 +14,7 @@ Compañero de IA con avatar 3D, basado en [Utsuwa](https://github.com/JuiceBoxxG
 | Prompts propios y tu nombre (`{{user}}`) en las historias | **Añadir compañero > Historia** |
 | Bloqueo de la app con huella | **Acerca de** |
 | Edición de la ficha de la historia | **Ajustes > Personaje** |
+| Eliminar un personaje de historia | **Ajustes > Personaje**, icono del lápiz |
 | Voces del teléfono, gratis | **Ajustes > Personaje** o voz (TTS) |
 | Voz a texto con el teléfono, DeepSeek o servidor propio | **Ajustes > STT** |
 
@@ -24,6 +25,16 @@ Compañero de IA con avatar 3D, basado en [Utsuwa](https://github.com/JuiceBoxxG
 3. Para usar el chat, elige un proveedor y pon tu clave en **Ajustes > Modelo LLM**.
 
 Requiere un teléfono de 64 bits con Android 8 o superior. Instala las versiones nuevas encima, sin desinstalar, para conservar tus datos.
+
+## Modo Historia
+
+1. En **Añadir compañero > Historia**, escribe tu nombre. Reemplaza a `{{user}}` en todas las historias; `{{char}}` es el personaje.
+2. Escribe o sube (.txt) los dos prompts: el que genera el personaje y el del roleplay. Sin ellos no se pueden crear personajes de historia; **Usar plantilla** carga un texto base.
+3. Elige un ejemplo, importa una ficha, usa **Crear por IA** o escribe la tuya.
+
+## Bloqueo con huella
+
+Se activa en **Acerca de**. Pide la huella al abrir la app y cada vez que vuelves a ella, sin PIN ni patrón. Si borras las huellas del teléfono, registra una en los ajustes de Android para volver a entrar.
 
 ## Licencia
 
