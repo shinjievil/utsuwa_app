@@ -2,6 +2,7 @@
 	import { m } from '$lib/paraglide/messages';
 	import { Icon } from '$lib/components/ui';
 	import { sttStore } from '$lib/stores/stt.svelte';
+	import { handsFree } from '$lib/services/stt/hands-free.svelte';
 	import { chatDraftStore } from '$lib/stores/chat-draft.svelte';
 	import { chatStore } from '$lib/stores/chat.svelte';
 	import { cancelActiveTurn } from '$lib/services/chat/companion-chat';
@@ -75,8 +76,31 @@
 		}
 	}
 
+	// Holding the microphone keeps it listening until it is tapped again.
+	const HOLD_MS = 500;
+	let holdTimer: ReturnType<typeof setTimeout> | undefined;
+	let held = false;
+
+	function startHold() {
+		held = false;
+		clearTimeout(holdTimer);
+		if (handsFree.active) return;
+		holdTimer = setTimeout(() => {
+			held = true;
+			unlockAudioContext();
+			if (!sttStore.isSupported()) return sttStore.showUnsupportedError();
+			navigator.vibrate?.(40);
+			handsFree.start((text) => onSend(text));
+		}, HOLD_MS);
+	}
+
+	const endHold = () => clearTimeout(holdTimer);
+
 	function handleMicClick() {
+		// The click that ends a long press is not a tap.
+		if (held) return void (held = false);
 		unlockAudioContext();
+		if (handsFree.active) return handsFree.stop();
 		if (!sttStore.isSupported()) {
 			sttStore.showUnsupportedError();
 			return;
@@ -127,7 +151,7 @@
 		<div class="input-wrapper" class:recording={isListening} class:transcribing={isTranscribing}>
 			{#if isTranscribing}
 				<div class="transcribing-label">{m.app_chat_transcribing()}</div>
-				<button type="button" class="mic-btn recording" disabled aria-label={m.app_chat_transcribing()}>
+				<button type="button" class="mic-btn recording" disabled={!handsFree.active} onclick={handsFree.stop} aria-label={m.app_chat_transcribing()}>
 					<Icon name="loader" size={20} />
 				</button>
 			{:else if isListening}
@@ -135,7 +159,7 @@
 				<button
 					type="button"
 					class="mic-btn recording"
-					onclick={() => sttStore.stopListening()}
+					onclick={() => (handsFree.active ? handsFree.stop() : sttStore.stopListening())}
 					aria-label={m.app_chat_stop_recording()}
 					title={m.app_chat_stop_recording()}
 				>
@@ -171,8 +195,14 @@
 				<button
 					type="button"
 					class="mic-btn voice-btn"
+					class:recording={handsFree.active}
 					onclick={handleMicClick}
-					{disabled}
+					onpointerdown={startHold}
+					onpointerup={endHold}
+					onpointerleave={endHold}
+					onpointercancel={endHold}
+					oncontextmenu={(e) => e.preventDefault()}
+					disabled={disabled && !handsFree.active}
 					aria-label={m.app_chat_voice_input()}
 					title={m.app_chat_voice_input()}
 				>
@@ -482,6 +512,11 @@
 		}
 	}
 
+	.voice-btn {
+		-webkit-user-select: none;
+		user-select: none;
+		-webkit-touch-callout: none;
+	}
 	.send-btn {
 		background: var(--accent);
 		color: var(--accent-contrast);

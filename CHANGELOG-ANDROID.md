@@ -9,6 +9,8 @@ Antes de publicar una versión, anota sus cambios arriba en un apartado `## Pró
 ## Próxima versión
 
 ### Añadido
+- **Micrófono continuo:** mantén presionado el micrófono para que escuche siempre; un toque lo cancela.
+- Botón para **ver la conversación**, arriba a la derecha.
 - Etiqueta **Historia** junto a los personajes de historia, en la lista de compañeros y en el selector.
 
 ## 0.24.0-30 · 28/12/2026

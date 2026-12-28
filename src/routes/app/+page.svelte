@@ -7,6 +7,7 @@
 	import FloatingStatIndicators from '$lib/components/ui/FloatingStatIndicators.svelte';
 	import { TopRightButtons, TopLeftButtons, InfoModal, ImageSearchModal } from '$lib/components/ui';
 	import Toasts from '$lib/components/ui/Toasts.svelte';
+	import ChatToggle from '$lib/components/chat/ChatToggle.svelte';
 	import BottomChatBar from '$lib/components/chat/BottomChatBar.svelte';
 	import McpConfirmDialog from '$lib/components/mcp/McpConfirmDialog.svelte';
 	import { onImageShowEvent } from '$lib/services/image-search/events';
@@ -257,6 +258,7 @@
 			recentFired={reminderStore.recentFired}
 			onDismissRecentFired={reminderStore.dismissRecentFired}
 		/>
+		<ChatToggle />
 	{/if}
 	{#if showInfoModal}
 		<InfoModal onClose={() => showInfoModal = false} />
