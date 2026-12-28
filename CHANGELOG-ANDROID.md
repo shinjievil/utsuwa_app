@@ -6,6 +6,11 @@ El número después del guion (`0.24.0-25`) es la compilación; cada apartado co
 
 Antes de publicar una versión, anota sus cambios arriba en un apartado `## Próxima versión`; al publicarla, cambia ese título por su número.
 
+## Próxima versión
+
+### Añadido
+- Botón **Eliminar** al editar un personaje de historia (**Ajustes > Personaje**, icono del lápiz).
+
 ## 0.24.0-28 · 28/12/2026
 
 ### Añadido

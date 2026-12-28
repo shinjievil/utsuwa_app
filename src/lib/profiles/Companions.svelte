@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { finishStoryRemoval, isStory, removeStory } from '$lib/story/remove';
 	import { Dialog } from 'bits-ui';
 	import { m } from '$lib/paraglide/messages';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
@@ -15,6 +17,17 @@
 	let name = $state('');
 	let deleting = $state(false);
 	let error = $state('');
+	// Only story characters can be deleted straight from the edit dialog.
+	let story = $state(false);
+	let removing = $state(false);
+	onMount(() => void finishStoryRemoval().catch(e => (error = profileError(e))));
+	async function remove(profile: Profile) {
+		error = '';
+		removing = true;
+		try { await removeStory(profile); editing = undefined; }
+		catch (e) { error = profileError(e); }
+		removing = false;
+	}
 	const needsChat = $derived(!profileManager.original && (!modulesStore.isModuleEnabled('consciousness')
 		|| !modulesStore.isModuleConfigured('consciousness')));
 	const archived = $derived(profileManager.profiles.filter(p => p.archived));
@@ -28,6 +41,9 @@
 		editing = profile;
 		deleting = remove;
 		name = remove ? '' : profile.name;
+		if (remove) return;
+		story = false;
+		void isStory(profile).then(value => { if (editing?.id === profile.id) story = value; });
 	}
 </script>
 
@@ -90,7 +106,7 @@
 				{@const profile = editing}
 				<form onsubmit={event => {
 					event.preventDefault();
-					if (deleting && name === profile.name) void change({ type: 'remove', id: profile.id });
+					if (deleting && name === profile.name) void (profile.archived ? change({ type: 'remove', id: profile.id }) : remove(profile));
 					else if (!deleting) void change({ type: 'rename', id: profile.id, name });
 				}}>
 					<Dialog.Title class="title">{deleting ? m.app_profile_delete_title({ name: profile.name }) : m.app_profile_rename()}</Dialog.Title>
@@ -101,8 +117,11 @@
 						{#if !deleting && profile.id !== profileManager.active.id}
 							<Button type="button" variant="secondary" onclick={() => change({ type: 'archive', id: profile.id })}>{m.app_profile_archive()}</Button>
 						{/if}
+						{#if !deleting && story}
+							<Button type="button" variant="danger" onclick={() => edit(profile, true)}>{m.app_set_delete()}</Button>
+						{/if}
 						<Dialog.Close type="button" class="btn btn-ghost">{m.app_data_cancel()}</Dialog.Close>
-						<Button type="submit" variant={deleting ? 'danger' : 'primary'} disabled={deleting ? name !== profile.name : !name.trim() || name.trim() === profile.name}>
+						<Button type="submit" variant={deleting ? 'danger' : 'primary'} disabled={removing || (deleting ? name !== profile.name : !name.trim() || name.trim() === profile.name)}>
 							{deleting ? m.app_set_delete() : m.app_profile_rename()}
 						</Button>
 					</footer>
