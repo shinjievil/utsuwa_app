@@ -12,6 +12,8 @@ export const DEVICE_HOTKEYS = 'utsuwa.device.hotkeys';
 export const STORY_PROMPTS = 'utsuwa.story.prompts';
 export const STORY_DELETE = 'utsuwa.story.delete';
 export const TTS_MODE = 'utsuwa.tts.mode';
+// The copied image already pasted or dismissed.
+export const PASTE_SEEN = 'utsuwa.paste.seen';
 export const STORY_USER = 'utsuwa.story.user';
 export const PROFILE_PREFIX = 'utsuwa.profile.';
 // Schema 1 allowed multiple personas. Leave that database intact on desktop.
