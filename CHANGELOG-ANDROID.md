@@ -6,7 +6,7 @@ El número después del guion (`0.24.0-25`) es la compilación; cada apartado co
 
 Antes de publicar una versión, anota sus cambios arriba en un apartado `## Próxima versión`; al publicarla, cambia ese título por su número.
 
-## Próxima versión
+## 0.24.0-36 · 29/12/2026
 
 ### Corregido
 - **Pegar imagen:** el botón desaparece después de pegar la imagen o al cerrarlo con ✕, y solo vuelve si copias otra.
