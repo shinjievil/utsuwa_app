@@ -19,7 +19,8 @@ import { animationLibraryStore } from '$lib/stores/animation-library.svelte';
 import { toPromptActions } from '$lib/stores/animation-library-parser';
 import { getTTSProvider } from '$lib/services/providers/registry';
 import { buildTTSOptions } from '$lib/services/tts/tts-options';
-import { spokenDialogue } from '$lib/story/story';
+import { getTtsMode } from '$lib/services/tts/tts-mode';
+import { replyReadings, usesNarrator } from '$lib/services/tts/speak-reply';
 import { cleanSpeechMarkers, stripThinkingBlocks } from '$lib/services/tts/chat-text';
 import { completeJson, streamChat } from '$lib/services/llm/transport';
 import { RETRY_DELAYS_MS } from '$lib/services/llm/retry';
@@ -397,7 +398,7 @@ export async function sendCompanionMessage(
 		const ttsOptions = buildTTSOptions(displaySpeechSettings, displayTtsProvider, ttsConfig, ttsMeta);
 
 		streamingTTS =
-			speechState?.enabled && displayTtsProvider === 'omnivoice'
+			getTtsMode() === 'auto' && speechState?.enabled && displayTtsProvider === 'omnivoice' && !usesNarrator(!!characterStore.state.storyMode)
 				? await ttsStore.beginStreaming(ttsOptions)
 				: false;
 		const stream = new TurnStream(displayTtsProvider === 'omnivoice', {
@@ -670,9 +671,10 @@ export async function sendCompanionMessage(
 				vrmStore.startTalking(displayDialogue);
 			}
 
-			if (speechState?.enabled && !streamingTTS) {
-				// Story mode puts dialogue in bold and narration in *asterisks*.
-				ttsStore.speak(characterStore.state.storyMode ? spokenDialogue(displayDialogue) : displayDialogue, ttsOptions);
+			if (speechState?.enabled && !streamingTTS && getTtsMode() === 'auto') {
+				for (const reading of replyReadings(displayDialogue, ttsOptions, displaySpeechSettings, !!characterStore.state.storyMode)) {
+					ttsStore.speak(reading.text, reading.options);
+				}
 			}
 		}
 

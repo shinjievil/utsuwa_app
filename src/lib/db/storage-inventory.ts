@@ -11,6 +11,7 @@ export const DEVICE_HOTKEYS = 'utsuwa.device.hotkeys';
 // Story mode: what the user writes once for every companion.
 export const STORY_PROMPTS = 'utsuwa.story.prompts';
 export const STORY_DELETE = 'utsuwa.story.delete';
+export const TTS_MODE = 'utsuwa.tts.mode';
 export const STORY_USER = 'utsuwa.story.user';
 export const PROFILE_PREFIX = 'utsuwa.profile.';
 // Schema 1 allowed multiple personas. Leave that database intact on desktop.
@@ -41,6 +42,7 @@ export function storageFor(id: string, activation = '', converted = false) {
 		localStorage: {
 			...shared,
 			settings: prefix + 'utsuwa-settings',
+			narrator: prefix + 'utsuwa-narrator',
 			mcp: prefix + 'utsuwa-mcp-v1',
 			pausedReminders: prefix + 'utsuwa-paused-reminders',
 			display: prefix + 'utsuwa-display',

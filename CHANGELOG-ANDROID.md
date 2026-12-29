@@ -9,6 +9,8 @@ Antes de publicar una versión, anota sus cambios arriba en un apartado `## Pró
 ## Próxima versión
 
 ### Añadido
+- **Botón para escuchar** cada respuesta, y opción **Automático** o **Manual** en la voz (TTS).
+- **Voz del narrador** en las historias: el texto de contexto puede leerse con otro proveedor y otra voz.
 - **Pegar imagen:** si tienes una imagen copiada, aparece un botón sobre la caja de texto para enviarla. Hace falta un modelo que pueda ver imágenes.
 
 ## 0.24.0-32 · 28/12/2026

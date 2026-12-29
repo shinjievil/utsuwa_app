@@ -11,6 +11,7 @@
 	import { type PreparedImage } from '$lib/services/storage/keepsakes';
 	import { chatDraftStore } from '$lib/stores/chat-draft.svelte';
 	import ChatInput from './ChatInput.svelte';
+	import PlayButton from './PlayButton.svelte';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 
 	interface Props {
@@ -120,7 +121,12 @@
 								<p>{@html renderMarkdown(msg.content)}</p>
 							{/if}
 						</div>
-						{#if msg.content}<CopyButton text={msg.content} label={m.app_chat_copy_message()} />{/if}
+						{#if msg.content}
+							<div class="message-actions">
+								{#if msg.role === 'assistant' && !(isLastAssistant && chatStore.isLoading)}<PlayButton text={msg.content} />{/if}
+								<CopyButton text={msg.content} label={m.app_chat_copy_message()} />
+							</div>
+						{/if}
 					</div>
 				{/if}
 			{/each}
@@ -231,6 +237,12 @@
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 0.125rem;
+	}
+
+	.message-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
 	}
 
 	.message.user {

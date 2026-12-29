@@ -10,15 +10,31 @@
 	import PhoneVoice from './PhoneVoice.svelte';
 	import { checkTTSProviderHealth } from '$lib/services/providers/health-check';
 	import type { TtsSettingsState } from '$lib/stores/ai-services-settings.svelte';
+	import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
+	import { getTtsMode, setTtsMode, type TtsMode } from '$lib/services/tts/tts-mode';
+	import { getLocale } from '$lib/paraglide/runtime';
 	import { m } from '$lib/paraglide/messages';
 
 	let { state }: { state: TtsSettingsState } = $props();
+
+	const es = getLocale() === 'es';
+	let mode = $derived(getTtsMode());
+	const chooseMode = (next: TtsMode) => setTtsMode((mode = next));
+	const modeLabel = es ? 'Reproducir respuestas' : 'Play replies';
+	const modes = [
+		{ value: 'auto' as const, label: es ? 'Automático' : 'Automatic' },
+		{ value: 'manual' as const, label: 'Manual' }
+	];
 </script>
 
 <SettingsSection title={m.app_set_speech_tts()}>
 	{#snippet actions()}<Switch checked={state.isTTSEnabled} onchange={state.toggleTTS} label={m.app_set_speech_tts()} />{/snippet}
 	<div class="ai-fields">
 		{#if state.isTTSEnabled}
+			<div class="ai-field">
+				<span class="settings-label">{modeLabel}</span>
+				<SegmentedControl label={modeLabel} value={mode} onchange={chooseMode} options={modes} compact />
+			</div>
 			<div class="ai-field">
 				<span class="settings-label">{m.app_set_provider()}</span>
 				<ProviderDropdown

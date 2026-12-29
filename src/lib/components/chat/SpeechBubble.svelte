@@ -5,6 +5,8 @@
 	import { phaseLabel, type ThinkingPhase } from '$lib/services/chat/chat-phase';
 	import { pop, fadeFast } from '$lib/utils/motion';
 
+	import PlayButton from './PlayButton.svelte';
+	import { chatStore } from '$lib/stores/chat.svelte';
 	import { renderMarkdown } from './render-markdown';
 
 	interface Props {
@@ -89,6 +91,9 @@
 					{/if}
 				</div>
 			{/key}
+			{#if !isTyping && !chatStore.isLoading}
+				<div class="bubble-actions"><PlayButton text={message} /></div>
+			{/if}
 			<div class="bubble-tail" class:bubble-tail-down={docked}></div>
 		</div>
 	</div>
@@ -107,7 +112,6 @@
 		position: relative;
 		max-width: 280px;
 		min-width: 60px;
-		max-height: 120px;
 		overflow: hidden;
 		background: var(--bg-secondary);
 		border-radius: var(--radius-lg);
@@ -120,6 +124,12 @@
 	.speech-bubble:hover {
 		transform: scale(1.02) translateY(-1px);
 		box-shadow: var(--shadow-lg);
+	}
+
+	.bubble-actions {
+		display: flex;
+		justify-content: flex-end;
+		padding: 0 0.5rem 0.25rem;
 	}
 
 	.speech-bubble-content {
@@ -159,7 +169,6 @@
 
 	.docked .speech-bubble {
 		max-width: 100%;
-		max-height: 150px;
 	}
 
 	.docked .speech-bubble-content {
