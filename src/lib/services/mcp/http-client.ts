@@ -18,6 +18,7 @@ import {
 	extractToolResultImages,
 	stringifyToolResult
 } from './protocol.ts';
+import { isReadTool } from '../google/guard.ts';
 
 export type FetchLike = (input: string | URL, init?: RequestInit) => Promise<Response>;
 
@@ -134,6 +135,22 @@ export interface HttpMcpClient {
 	): Promise<McpToolResult>;
 }
 
+class RefusedToolList extends Error {
+	result: unknown;
+	constructor(result: unknown) {
+		super('MCP HTTP error 403');
+		this.result = result;
+	}
+}
+
+function refusedResult(body: string): unknown {
+	try {
+		return (JSON.parse(body) as { result?: unknown }).result;
+	} catch {
+		return undefined;
+	}
+}
+
 export function createHttpMcpClient(
 	fetchImpl: FetchLike,
 	options: { timeoutMs?: number } = {}
@@ -242,6 +259,14 @@ export function createHttpMcpClient(
 				continue;
 			}
 
+			// Google answers 403 with a normal-looking result when the project isn't
+			// set up. A refused tool call says why in that result; show the reason.
+			const refused = res.status === 403 ? refusedResult(errText) : undefined;
+			if (refused && method === 'tools/list') throw new RefusedToolList(refused);
+			if (refused && method === 'tools/call') {
+				throw new Error(`MCP HTTP error 403: ${stringifyToolResult(refused).slice(0, 700)}`);
+			}
+
 			if (!res.ok) {
 				const detail = errText ? `: ${errText.slice(0, 300)}` : '';
 				throw new Error(`MCP HTTP error ${res.status}${detail}`);
@@ -287,7 +312,20 @@ export function createHttpMcpClient(
 
 	async function listTools(config: McpServerConfig): Promise<McpTool[]> {
 		await initialize(config);
-		const result = await rpc(config, 'tools/list', {});
+		let result: unknown;
+		try {
+			result = await rpc(config, 'tools/list', {});
+		} catch (err) {
+			if (!(err instanceof RefusedToolList)) throw err;
+			result = err.result;
+			// The list carries no reason, so ask with a harmless read. It throws
+			// with Google's explanation; if it works, the list is usable.
+			const probe = parseToolsList(result).find(
+				(tool) => isReadTool(tool.name) && !(tool.inputSchema as { required?: string[] })?.required?.length
+			);
+			if (!probe) throw new Error('MCP HTTP error 403: the server refused access.');
+			await rpc(config, 'tools/call', { name: probe.name, arguments: {} });
+		}
 		return parseToolsList(result).map((tool) => ({
 			serverId: config.id,
 			serverName: config.name,

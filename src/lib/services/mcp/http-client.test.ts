@@ -362,3 +362,17 @@ test('accepts an MCP HTTP response whose declared size equals the cap', async ()
 	const client = createHttpMcpClient(fetchImpl);
 	assert.deepEqual(await client.listTools(CONFIG), []);
 });
+
+test('a refused tool list reports the reason given by a tool call', async () => {
+	const client = createHttpMcpClient(async (_url, init) => {
+		const { id, method } = JSON.parse(String(init?.body));
+		const result = method === 'tools/list'
+			? { tools: [{ name: 'list_calendars', inputSchema: { type: 'object' } }] }
+			: { isError: true, content: [{ type: 'text', text: 'Enable calendarmcp first' }] };
+		return new Response(JSON.stringify({ jsonrpc: '2.0', id, result }), { status: method.startsWith('tools/') ? 403 : 200 });
+	});
+	await assert.rejects(
+		client.listTools({ id: 'g', name: 'Calendar', transport: 'http', url: 'https://calendarmcp.googleapis.com/mcp/v1', enabled: true }),
+		/Enable calendarmcp first/
+	);
+});
