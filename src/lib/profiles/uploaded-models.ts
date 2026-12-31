@@ -21,17 +21,19 @@ export interface UploadedModel {
 }
 
 // Dexie opens an existing gallery without creating it.
-async function readGallery<T>(profile: string, read: (get: (key: string) => Promise<unknown>) => Promise<T>) {
+async function withGallery<T>(profile: string, use: (table: Dexie.Table<unknown, string>) => Promise<T>) {
 	const { name, storeName } = storageFor(profile).localforage.vrm;
 	const gallery = new Dexie(name);
 	try {
 		await gallery.open();
-		const table = gallery.table<unknown, string>(storeName);
-		return await read((key) => table.get(key));
+		return await use(gallery.table<unknown, string>(storeName));
 	} finally {
 		gallery.close();
 	}
 }
+
+const readGallery = <T>(profile: string, read: (get: (key: string) => Promise<unknown>) => Promise<T>) =>
+	withGallery(profile, (table) => read((key) => table.get(key)));
 
 const savedList = async (get: (key: string) => Promise<unknown>) =>
 	(((await get('model-list')) as SavedModel[] | undefined) ?? []).filter((model) => !model.isDefault);
@@ -63,4 +65,31 @@ export async function copyUploadedModel(from: string, id: string, target: LocalF
 	await target.setItem('model-blob-' + id, blob);
 	if (preview) await target.setItem(PREVIEW + id, preview);
 	await target.setItem('model-list', [model]);
+}
+
+/** Which of these companions are wearing the model. */
+export async function profilesUsing(profiles: string[], id: string) {
+	const using: string[] = [];
+	for (const profile of profiles) {
+		try {
+			if ((await readGallery(profile, (get) => get('active-model-id'))) === id) using.push(profile);
+		} catch {
+			// No gallery: this companion wears a bundled model.
+		}
+	}
+	return using;
+}
+
+/** Removes the file from one companion's gallery, if it has it. */
+export async function deleteUploadedModel(profile: string, id: string) {
+	try {
+		await withGallery(profile, async (table) => {
+			const list = (await table.get('model-list')) as SavedModel[] | undefined;
+			if (!list?.some((model) => model.id === id)) return;
+			await table.put(list.filter((model) => model.id !== id), 'model-list');
+			await table.bulkDelete(['model-blob-' + id, PREVIEW + id]);
+		});
+	} catch (error) {
+		if ((error as Error)?.name !== 'NoSuchDatabaseError') throw error;
+	}
 }

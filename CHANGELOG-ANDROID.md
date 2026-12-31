@@ -6,6 +6,11 @@ El número después del guion (`0.24.0-25`) es la compilación; cada apartado co
 
 Antes de publicar una versión, anota sus cambios arriba en un apartado `## Próxima versión`; al publicarla, cambia ese título por su número.
 
+## Próxima versión
+
+### Añadido
+- **Eliminar modelos 3D subidos** desde «Añadir compañero», confirmando con Sí o No. No deja borrar uno que algún personaje esté usando.
+
 ## 0.24.0-42 · 31/12/2026
 
 ### Corregido

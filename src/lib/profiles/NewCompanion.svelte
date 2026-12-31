@@ -11,7 +11,9 @@
 	import { vrmGalleryStore } from '$lib/stores/vrm-gallery.svelte';
 	import { profileManager, profileError } from './manager.svelte';
 	import { SwitchFailure } from './coordination';
-	import { listUploadedModels, type UploadedModel } from './uploaded-models';
+	import { deleteUploadedModel, listUploadedModels, profilesUsing, type UploadedModel } from './uploaded-models';
+	import { getLocale } from '$lib/paraglide/runtime';
+	import { withProfileWrite } from './runtime';
 	import type { AppMode } from '$lib/types/character';
 	import { composeStory, describesMinor, emptyCard, readableCard, parseCardFile, CARD_FILE_LIMIT, type StoryCard } from '$lib/story/story';
 	import { EXAMPLES } from '$lib/story/examples';
@@ -59,6 +61,42 @@
 		[...vrmGalleryStore.models.filter(model => model.isDefault), ...uploaded]);
 	async function loadUploaded() {
 		uploaded = await listUploadedModels(profileManager.profiles.filter(p => !p.blocked).map(p => p.id));
+	}
+	const es = getLocale() === 'es';
+	// The uploaded model waiting for a yes or no, or why it can't be deleted.
+	let doomed = $state.raw<UploadedModel>();
+	let inUse = $state('');
+	let deletingModel = $state(false);
+	async function askDelete(id: string) {
+		doomed = undefined;
+		inUse = '';
+		const profiles = profileManager.profiles.filter(p => !p.blocked);
+		const current = profileManager.active.id;
+		const others = await profilesUsing(profiles.map(p => p.id).filter(p => p !== current), id);
+		if (vrmGalleryStore.activeModelId === id) others.push(current);
+		if (others.length) inUse = profiles.filter(p => others.includes(p.id)).map(p => p.name).join(', ');
+		else doomed = uploaded.find(model => model.id === id);
+	}
+	async function deleteModel() {
+		const id = doomed?.id;
+		if (!id || deletingModel) return;
+		deletingModel = true;
+		error = '';
+		try {
+			// The current companion's gallery is also held in memory.
+			await vrmGalleryStore.removeModel(id);
+			await withProfileWrite(async () => {
+				for (const profile of profileManager.profiles) {
+					if (!profile.blocked && profile.id !== profileManager.active.id) await deleteUploadedModel(profile.id, id);
+				}
+			});
+			if (avatar === id) avatar = 'default-sample-b';
+			doomed = undefined;
+		} catch (e) {
+			error = profileError(e);
+		}
+		await loadUploaded();
+		deletingModel = false;
 	}
 	const configured = $derived(settingsStore.getConfiguredProviders('llm'));
 	const providers = $derived(LLM_PROVIDERS.filter(provider => configured.includes(provider.id)));
@@ -122,6 +160,7 @@
 <Dialog.Root onOpenChange={open => {
 	if (!open) return;
 	void loadUploaded();
+	doomed = undefined; inUse = '';
 	name = ''; duplicate = false; mode = 'companion'; card = emptyCard(); cardError = ''; avatar = 'default-sample-b'; reuse = false; selected = ''; error = '';
 }}>
 	<Dialog.Trigger class="btn btn-primary"><Icon name="plus" size={15}/>{m.app_profile_add()}</Dialog.Trigger>
@@ -149,13 +188,29 @@
 					<legend>{m.app_set_avatar()}</legend>
 					<div class="avatars">
 						{#each models as model (model.id)}
+							<div class="slot">
 							<button type="button" class="avatar" aria-pressed={avatar === model.id} onclick={() => avatar = model.id}>
 								{#if model.previewUrl}<img src={model.previewUrl} alt="" />{:else}<Icon name="user" size={32} />{/if}
 								<span class="model-name">{model.name}</span>
 								{#if avatar === model.id}<span class="check"><Icon name="check" size={12} /></span>{/if}
 							</button>
+								{#if model.from}
+									<button type="button" class="trash" onclick={() => askDelete(model.id)}
+										aria-label={(es ? 'Eliminar ' : 'Delete ') + model.name}><Icon name="trash" size={13} /></button>
+								{/if}
+							</div>
 						{/each}
 					</div>
+					{#if inUse}
+						<p role="alert">{es ? `No se puede eliminar: lo está usando ${inUse}. Cambia su avatar primero.` : `Can't delete it: ${inUse} is using it. Change that avatar first.`}</p>
+					{/if}
+					{#if doomed}
+						<div class="confirm">
+							<span>{es ? `¿Eliminar «${doomed.name}»?` : `Delete “${doomed.name}”?`}</span>
+							<button type="button" class="btn btn-ghost" onclick={() => doomed = undefined}>No</button>
+							<button type="button" class="btn btn-danger" disabled={deletingModel} onclick={deleteModel}>{es ? 'Sí' : 'Yes'}</button>
+						</div>
+					{/if}
 					<p>{m.app_profile_setup_later()}</p>
 				</fieldset>
 				<div class="mode">
@@ -221,6 +276,10 @@
 	legend { margin-bottom: 6px; }
 	.avatars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-height: 260px; overflow-y: auto; }
 	.avatar { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; place-items: center; gap: 6px; min-height: 80px; background: var(--control-bg); border-radius: var(--radius-panel); padding: 8px; cursor: pointer; }
+	.slot { display: grid; position: relative; min-width: 0; }
+	.trash { position: absolute; left: 4px; top: 4px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--control-bg); color: var(--color-error-text); cursor: pointer; }
+	.confirm { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+	.confirm span { flex: 1; overflow-wrap: anywhere; }
 	.avatar:hover { background: var(--control-hover); }
 	.avatar[aria-pressed=true] { background: var(--control-selected); }
 	.avatar img { width: 64px; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-control); }
