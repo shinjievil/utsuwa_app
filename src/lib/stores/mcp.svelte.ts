@@ -82,9 +82,12 @@ let toolsError = $state<string | null>(null);
 let capability = $state<McpCapabilityState>('unknown');
 
 export interface McpToolConfirmation {
+	serverId?: string;
 	serverName: string;
 	toolName: string;
 	args: Record<string, unknown>;
+	/** Always asked, with no way to remember the answer (phone calls). */
+	onceOnly?: boolean;
 }
 
 // One dialog at a time; parallel calls from a round wait in line.
@@ -240,6 +243,11 @@ export const mcpStore = {
 	/** A stopped turn takes its unanswered prompt with it, declined. */
 	confirmToolCall(request: McpToolConfirmation, signal?: AbortSignal): Promise<boolean> {
 		if (signal?.aborted) return Promise.resolve(false);
+		const saved = request.onceOnly
+			? undefined
+			: servers.find((s) => s.id === request.serverId)?.toolPermissions?.[request.toolName];
+		if (saved === 'always') return Promise.resolve(true);
+		if (saved === 'never') return Promise.resolve(false);
 		return new Promise((resolve) => {
 			const entry = { ...request, resolve };
 			confirmations = [...confirmations, entry];
@@ -254,11 +262,28 @@ export const mcpStore = {
 		});
 	},
 
-	answerConfirmation(run: boolean) {
+	/** `remember` keeps the answer for this tool from now on. */
+	answerConfirmation(run: boolean, remember = false) {
 		const [first, ...rest] = confirmations;
 		if (!first) return;
 		confirmations = rest;
 		first.resolve(run);
+		if (!remember || first.onceOnly) return;
+		const server = servers.find((s) => s.id === first.serverId);
+		if (!server) return;
+		this.setToolPermission(server.id, first.toolName, run ? 'always' : 'never');
+		// Calls of the same tool already waiting get the same answer.
+		const same = (c: McpToolConfirmation) => c.serverId === first.serverId && c.toolName === first.toolName;
+		const waiting = confirmations.filter(same);
+		confirmations = confirmations.filter((c) => !same(c));
+		for (const entry of waiting) entry.resolve(run);
+	},
+
+	setToolPermission(serverId: string, toolName: string, permission: 'ask' | 'always' | 'never') {
+		servers = servers.map((s) =>
+			s.id === serverId ? { ...s, toolPermissions: { ...s.toolPermissions, [toolName]: permission } } : s
+		);
+		persist(servers);
 	},
 
 	setImageSearchTool(next: ImageSearchToolSelection | null) {

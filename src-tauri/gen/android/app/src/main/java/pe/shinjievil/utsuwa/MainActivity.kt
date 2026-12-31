@@ -18,6 +18,11 @@ class MainActivity : TauriActivity() {
   private var voices: TtsBridge? = null
   private val appLock by lazy { AppLock(this) }
   private var google: GoogleBridge? = null
+  private var phone: PhoneBridge? = null
+  private val callPermission =
+    registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+      phone?.onPermission(granted)
+    }
   private val googleConsent =
     registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
       google?.onResult(result.data)
@@ -55,6 +60,8 @@ class MainActivity : TauriActivity() {
     webView.addJavascriptInterface(ClipboardBridge(this), "UtsuwaClipboardNative")
     google = GoogleBridge(this, webView) { request: IntentSenderRequest -> googleConsent.launch(request) }
       .also { webView.addJavascriptInterface(it, "UtsuwaGoogleNative") }
+    phone = PhoneBridge(this, webView) { callPermission.launch(android.Manifest.permission.CALL_PHONE) }
+      .also { webView.addJavascriptInterface(it, "UtsuwaPhoneNative") }
     appLock.webView = webView
     webView.addJavascriptInterface(appLock, "UtsuwaLockNative")
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return

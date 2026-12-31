@@ -32,6 +32,8 @@ export interface McpServerConfig {
 	injectResultsAsUser?: boolean;
 	/** Ask the user before each tool call. Unset counts as on. */
 	askBeforeRun?: boolean;
+	/** Per tool choices that override askBeforeRun. */
+	toolPermissions?: Record<string, 'ask' | 'always' | 'never'>;
 	enabled: boolean;
 }
 
@@ -86,4 +88,9 @@ export interface McpCollectedToolCall {
 	id: string;
 	name: string;
 	args: Record<string, unknown>;
+}
+
+/** What a tool may do: the saved choice, else the server's "ask first" setting. */
+export function permissionFor(server: McpServerConfig, tool: string): 'ask' | 'always' | 'never' {
+	return server.toolPermissions?.[tool] ?? (server.askBeforeRun === false ? 'always' : 'ask');
 }

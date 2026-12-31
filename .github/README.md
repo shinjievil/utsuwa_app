@@ -20,6 +20,8 @@ Compañero de IA con avatar 3D, basado en [Utsuwa](https://github.com/JuiceBoxxG
 | Otra voz para la narración de las historias | **Ajustes > Personaje** |
 | Elegir al crear un personaje los modelos 3D ya subidos | **Añadir compañero** |
 | Leer tu correo, calendario, Drive, documentos y contactos de Google (MCP, solo lectura) | **Ajustes > MCP > Conectar con Google** |
+| Permisos por herramienta: una vez, siempre o nunca | **Ajustes > MCP > Permisos** |
+| Hacer llamadas desde el chat, confirmando cada una | En el chat: «llama a…» |
 | Voces del teléfono, gratis | **Ajustes > Personaje** o voz (TTS) |
 | Voz a texto con el teléfono, DeepSeek o servidor propio | **Ajustes > STT** |
 

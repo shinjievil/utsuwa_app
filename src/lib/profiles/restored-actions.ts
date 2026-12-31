@@ -13,8 +13,8 @@ export async function pauseRestoredActions(db: UtsuwaDatabase, id: string) {
 	if (raw) {
 		const servers = JSON.parse(raw);
 		if (!Array.isArray(servers)) throw new Error('Unreadable connections');
-		if (servers.some(s => s.enabled || s.askBeforeRun === false)) {
-			const paused = servers.map(s => ({ ...s, enabled: false, askBeforeRun: true }));
+		if (servers.some(s => s.enabled || s.askBeforeRun === false || s.toolPermissions)) {
+			const paused = servers.map(s => ({ ...s, enabled: false, askBeforeRun: true, toolPermissions: undefined }));
 			localStorage.setItem(keys.mcp, JSON.stringify(paused));
 		}
 	}

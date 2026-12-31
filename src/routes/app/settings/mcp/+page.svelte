@@ -13,6 +13,7 @@
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import Switch from '$lib/components/ui/Switch.svelte';
 	import { m } from '$lib/paraglide/messages';
+	import ToolPermissions from '$lib/services/mcp/ToolPermissions.svelte';
 	import GoogleConnect from '$lib/services/google/GoogleConnect.svelte';
 
 	// ── Form state (shared for add + edit) ──────────────────────────────────
@@ -242,6 +243,8 @@
 
 	{#if mcpStore.serverEnabled}
 		<GoogleConnect />
+
+		<ToolPermissions />
 
 		<SettingsSection title={m.app_set_mcp_servers()}>
 			{#snippet actions()}

@@ -863,7 +863,7 @@ test('companion chat preserves native speech across direct and hosted state bloc
 				assert.equal(chatStore.error, null);
 				assert.deepEqual(
 					mcp.confirmations,
-					prompts ? [{ serverName: 'Home Assistant', toolName: 'unlock_door', args: { door: 'front' } }] : []
+					prompts ? [{ serverId: 'ha', serverName: 'Home Assistant', toolName: 'unlock_door', args: { door: 'front' } }] : []
 				);
 				assert.equal(mcpCalls, runs ? 1 : 0);
 				assert.match(toolResult, runs ? /unlocked/ : /declined.*NOT executed/);

@@ -12,6 +12,8 @@ export const DEVICE_HOTKEYS = 'utsuwa.device.hotkeys';
 export const STORY_PROMPTS = 'utsuwa.story.prompts';
 export const STORY_DELETE = 'utsuwa.story.delete';
 export const TTS_MODE = 'utsuwa.tts.mode';
+// 'never' stops the companion from placing calls.
+export const PHONE_CALLS = 'utsuwa.phone.calls';
 // The copied image already pasted or dismissed.
 export const PASTE_SEEN = 'utsuwa.paste.seen';
 export const STORY_USER = 'utsuwa.story.user';

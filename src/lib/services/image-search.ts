@@ -9,7 +9,7 @@
 import { env as publicEnv } from '$env/dynamic/public';
 import { mcpStore } from '$lib/stores/mcp.svelte';
 import { callTool } from '$lib/services/mcp/capability';
-import type { McpTool } from '$lib/types/mcp';
+import { permissionFor, type McpTool } from '$lib/types/mcp';
 import { isRasterImageDataUrl } from '$lib/utils/image-mime';
 import { assertSafeFetchUrl } from '$lib/services/providers/url-guard';
 import {
@@ -56,7 +56,7 @@ export function imageFetchCapabilitySync(): ImageFetchCapability {
 	const server = findImageFetchServer();
 	return {
 		available: server !== null,
-		asksFirst: server ? server.askBeforeRun !== false : false,
+		asksFirst: server ? permissionFor(server, IMAGE_FETCH_TOOL) !== 'always' : false,
 		blocked: isToolOnConfirmList(IMAGE_FETCH_TOOL, publicEnv.PUBLIC_MCP_CONFIRM_TOOLS)
 	};
 }
@@ -253,10 +253,11 @@ export async function searchImages(query: string, page = 1): Promise<ImageSearch
 	const args = buildSearchArgs(tool, cleanQuery, safePage);
 	publishLoading();
 	try {
-		if (server.askBeforeRun !== false) {
+		if (permissionFor(server, tool.name) !== 'always') {
 			let confirmed = false;
 			try {
 				confirmed = await mcpStore.confirmToolCall({
+					serverId: server.id,
 					serverName: server.name,
 					toolName: tool.name,
 					args
@@ -357,13 +358,15 @@ export async function fetchImage(
 	if (!server) return null;
 	if (isToolOnConfirmList(IMAGE_FETCH_TOOL, publicEnv.PUBLIC_MCP_CONFIRM_TOOLS)) return null;
 	const args = { url, max_dimension: IMAGE_FETCH_MAX_DIMENSION };
-	if (server.askBeforeRun !== false) {
+	const permission = permissionFor(server, IMAGE_FETCH_TOOL);
+	if (permission !== 'always') {
 		// Batch prefetch must not queue one dialog per image; only an explicit
 		// user open passes confirm:true.
 		if (!options.confirm) return null;
 		let confirmed = false;
 		try {
 			confirmed = await mcpStore.confirmToolCall({
+				serverId: server.id,
 				serverName: server.name,
 				toolName: IMAGE_FETCH_TOOL,
 				args

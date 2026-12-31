@@ -19,6 +19,7 @@ import { animationLibraryStore } from '$lib/stores/animation-library.svelte';
 import { toPromptActions } from '$lib/stores/animation-library-parser';
 import { getTTSProvider } from '$lib/services/providers/registry';
 import { buildTTSOptions } from '$lib/services/tts/tts-options';
+import { CALL_SERVER, CALL_TOOL, CALL_TOOL_INFO, callsAllowed, dialable, phoneAvailable, placeCall } from '$lib/services/phone/phone';
 import { getTtsMode } from '$lib/services/tts/tts-mode';
 import { replyReadings, usesNarrator } from '$lib/services/tts/speak-reply';
 import { cleanSpeechMarkers, stripThinkingBlocks } from '$lib/services/tts/chat-text';
@@ -79,6 +80,7 @@ import {
 	type ToolResultEntry
 } from '$lib/services/mcp/loop';
 import type { McpCollectedToolCall, McpTool } from '$lib/types/mcp';
+import { permissionFor } from '$lib/types/mcp';
 import type { TTSProvider } from '$lib/types';
 import type { EventDefinition } from '$lib/types/events';
 
@@ -774,6 +776,10 @@ async function prepareMcpTurn(provider: string, content: string) {
 						)
 				)
 			: [];
+	// The phone's own call tool, offered even with no MCP server set up.
+	if (provider !== 'anthropic' && phoneAvailable() && callsAllowed() && !mcpTools.some((tool) => tool.name === CALL_TOOL)) {
+		mcpTools.push(CALL_TOOL_INFO);
+	}
 	// Hardening is on unless opted out: tool results are untrusted data and
 	// state-changing actions need an explicit user request.
 	const confirmToolNames = new Set(parseToolNameList(publicEnv.PUBLIC_MCP_CONFIRM_TOOLS));
@@ -809,6 +815,7 @@ async function runToolCall(
 		};
 	}
 	const tool = findMcpTool(mcpTools, call.name);
+	if (tool?.serverId === CALL_SERVER) return runPhoneCall(call, signal);
 	const server = tool
 		? mcpStore.servers.find((s) => s.id === tool.serverId && s.enabled)
 		: undefined;
@@ -818,9 +825,13 @@ async function runToolCall(
 			content: `Error: no enabled MCP server configured for tool "${call.name}"`
 		};
 	}
+	const permission = permissionFor(server, call.name);
+	if (permission === 'never') {
+		return { call, content: `The user does not allow tool "${call.name}"; it was NOT executed.` };
+	}
 	if (
-		server.askBeforeRun !== false &&
-		!(await mcpStore.confirmToolCall({ serverName: server.name, toolName: call.name, args: call.args }, signal))
+		permission === 'ask' &&
+		!(await mcpStore.confirmToolCall({ serverId: server.id, serverName: server.name, toolName: call.name, args: call.args }, signal))
 	) {
 		return {
 			call,
@@ -831,6 +842,22 @@ async function runToolCall(
 	const result = await callTool(server, call.name, call.args);
 	const content = result.isError ? `Error: ${result.content}` : result.content;
 	return { call, content: capToolResult(content), injectAsUser: server.injectResultsAsUser };
+}
+
+async function runPhoneCall(call: McpCollectedToolCall, signal: AbortSignal): Promise<ToolResultEntry> {
+	const number = dialable(call.args.number);
+	if (!number) return { call, content: 'Error: that is not a phone number that can be dialled. Nothing was called.' };
+	const args = { ...(call.args.name ? { name: String(call.args.name) } : {}), number };
+	if (!callsAllowed() || !(await mcpStore.confirmToolCall({ serverName: 'Teléfono', toolName: CALL_TOOL, args, onceOnly: true }, signal))) {
+		return { call, content: 'The user declined the call; nothing was called. Do not retry unless the user asks.' };
+	}
+	if (signal.aborted) throw signal.reason;
+	try {
+		await placeCall(number);
+		return { call, content: `Calling ${number} now.` };
+	} catch (error) {
+		return { call, content: `Error: ${error instanceof Error ? error.message : error}` };
+	}
 }
 
 // Schedule the direct fallback only when the LLM did not emit any reminder

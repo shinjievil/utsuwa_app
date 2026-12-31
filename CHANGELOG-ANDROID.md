@@ -9,6 +9,8 @@ Antes de publicar una versión, anota sus cambios arriba en un apartado `## Pró
 ## Próxima versión
 
 ### Añadido
+- **Permisos de herramientas:** al confirmar puedes elegir **Una vez**, **Siempre** o **Nunca**, y cambiarlo en Ajustes > MCP > Permisos.
+- **Llamadas:** pide «llama a…» y, tras confirmar, la app marca el número. Se confirma cada vez.
 - **Eliminar modelos 3D subidos** desde «Añadir compañero», confirmando con Sí o No. No deja borrar uno que algún personaje esté usando.
 
 ## 0.24.0-42 · 31/12/2026

@@ -3,6 +3,9 @@
 	import { Button } from '$lib/components/ui';
 	import { mcpStore } from '$lib/stores/mcp.svelte';
 
+	import { getLocale } from '$lib/paraglide/runtime';
+
+	const es = getLocale() === 'es';
 	const request = $derived(mcpStore.pendingConfirmation);
 	const argsText = $derived(request ? JSON.stringify(request.args, null, 2) : '');
 </script>
@@ -15,15 +18,23 @@
  {#snippet child({ props })}
  <div {...props} class="mcp-confirm ui-dialog">
 		{#if request}
-			<Dialog.Title class="mcp-confirm-title">Run {request.toolName}?</Dialog.Title>
+			<Dialog.Title class="mcp-confirm-title">
+				{request.onceOnly ? (es ? '¿Hacer esta llamada?' : 'Place this call?') : es ? `¿Ejecutar ${request.toolName}?` : `Run ${request.toolName}?`}
+			</Dialog.Title>
 			<Dialog.Description class="mcp-confirm-desc">
-				Your companion wants to run a tool from <strong>{request.serverName}</strong> with these
-				arguments.
+				{es ? 'Tu compañero quiere usar' : 'Your companion wants to use'} <strong>{request.serverName}</strong>
+				{es ? 'con estos datos:' : 'with these details:'}
 			</Dialog.Description>
 			<pre class="mcp-confirm-args">{argsText}</pre>
 			<div class="mcp-confirm-actions">
-				<Button variant="secondary" onclick={() => mcpStore.answerConfirmation(false)}>Skip</Button>
-				<Button onclick={() => mcpStore.answerConfirmation(true)}>Run</Button>
+				{#if request.onceOnly}
+					<Button variant="secondary" onclick={() => mcpStore.answerConfirmation(false)}>No</Button>
+					<Button onclick={() => mcpStore.answerConfirmation(true)}>{es ? 'Llamar' : 'Call'}</Button>
+				{:else}
+					<Button variant="secondary" onclick={() => mcpStore.answerConfirmation(false, true)}>{es ? 'Nunca' : 'Never'}</Button>
+					<Button variant="secondary" onclick={() => mcpStore.answerConfirmation(true)}>{es ? 'Una vez' : 'Once'}</Button>
+					<Button onclick={() => mcpStore.answerConfirmation(true, true)}>{es ? 'Siempre' : 'Always'}</Button>
+				{/if}
 			</div>
 		{/if}
 	</div>
@@ -72,6 +83,7 @@
 	.mcp-confirm-actions {
 		display: flex;
 		justify-content: flex-end;
+		flex-wrap: wrap;
 		gap: 0.5rem;
 	}
 </style>
