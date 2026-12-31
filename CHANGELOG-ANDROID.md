@@ -6,6 +6,11 @@ El número después del guion (`0.24.0-25`) es la compilación; cada apartado co
 
 Antes de publicar una versión, anota sus cambios arriba en un apartado `## Próxima versión`; al publicarla, cambia ese título por su número.
 
+## Próxima versión
+
+### Corregido
+- **Contactos de Google:** ahora el compañero puede dar los números de teléfono; la herramienta de Google solo entregaba nombre y correo.
+
 ## 0.24.0-40 · 31/12/2026
 
 ### Corregido

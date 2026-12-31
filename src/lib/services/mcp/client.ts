@@ -8,6 +8,7 @@ import type { McpServerConfig, McpTool, McpToolResult } from '$lib/types/mcp';
 import { createHttpMcpClient, type FetchLike } from './http-client.ts';
 import { googleToken } from '../google/auth.ts';
 import { isGoogleUrl, isReadTool } from '../google/guard.ts';
+import { PHONE_TOOL, PHONE_TOOL_INFO, isContactsServer, searchPhones } from '../google/phones.ts';
 
 async function authorized(config: McpServerConfig): Promise<McpServerConfig> {
 	if (config.auth?.type !== 'google') return config;
@@ -34,7 +35,10 @@ export async function listTools(config: McpServerConfig): Promise<McpTool[]> {
 	}
 	const client = await getHttpClient();
 	const tools = await client.listTools(await authorized(config));
-	return config.auth?.type === 'google' ? tools.filter((tool) => isReadTool(tool.name)) : tools;
+	if (config.auth?.type !== 'google') return tools;
+	const read = tools.filter((tool) => isReadTool(tool.name));
+	if (isContactsServer(config.url)) read.push({ serverId: config.id, serverName: config.name, ...PHONE_TOOL_INFO });
+	return read;
 }
 
 export async function callTool(
@@ -54,6 +58,10 @@ export async function callTool(
 		return { toolName, content: 'Error: the Google connection is read-only.', isError: true };
 	}
 	try {
+		if (toolName === PHONE_TOOL && config.auth?.type === 'google' && isContactsServer(config.url)) {
+			const { fetch } = await import('@tauri-apps/plugin-http');
+			return { toolName, content: await searchPhones(fetch, await googleToken(), String(args.query ?? '')), isError: false };
+		}
 		return await client.callTool(await authorized(config), toolName, args);
 	} catch (error) {
 		return { toolName, content: `Error: ${error instanceof Error ? error.message : error}`, isError: true };
