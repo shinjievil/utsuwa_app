@@ -6,7 +6,7 @@ El número después del guion (`0.24.0-25`) es la compilación; cada apartado co
 
 Antes de publicar una versión, anota sus cambios arriba en un apartado `## Próxima versión`; al publicarla, cambia ese título por su número.
 
-## Próxima versión
+## 0.24.0-38 · 31/12/2026
 
 ### Añadido
 - **Conectar con Google** (Ajustes > MCP): el compañero puede leer correo, calendario, Drive, documentos y contactos. Solo lectura. Requiere configurar un proyecto propio en Google Cloud.
