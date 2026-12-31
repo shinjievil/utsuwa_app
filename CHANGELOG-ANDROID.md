@@ -8,6 +8,9 @@ Antes de publicar una versión, anota sus cambios arriba en un apartado `## Pró
 
 ## Próxima versión
 
+### Añadido
+- Al **crear un personaje** puedes elegir los **modelos 3D que ya subiste**, además de los incluidos.
+
 ### Cambiado
 - **Eliminar un personaje de historia** solo pide confirmar con **Sí** o **No**, sin escribir su nombre.
 

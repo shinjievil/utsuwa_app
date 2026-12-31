@@ -10,11 +10,14 @@ import { restoreBackup } from './backup';
 import { ORIGINAL, type Profile } from './catalog';
 import type { StorySetup } from '$lib/story/story';
 import { inspectProfile } from './directory';
+import { copyUploadedModel } from './uploaded-models';
 import { profileState, setProfileState, withCreationLock } from './profile-state';
 
 export type NewProfile = {
 	name: string;
 	avatar: string;
+	/** Set when the avatar is an uploaded model: the companion that has the file. */
+	avatarFrom?: string;
 	mode: AppMode;
 	story?: StorySetup;
 	provider?: { id: string; apiKey?: string; baseUrl?: string; model?: string };
@@ -79,6 +82,7 @@ async function prepareProfile(draft: NewProfile, publish: Publish) {
 			state.lastInteraction = new Date();
 			await destination.characterStates.add(state);
 			const gallery = localforage.createInstance(names.localforage.vrm);
+			if (draft.avatarFrom) await copyUploadedModel(draft.avatarFrom, draft.avatar, gallery);
 			await gallery.setItem('active-model-id', draft.avatar);
 			if (await gallery.getItem('active-model-id') !== draft.avatar) throw new Error('Avatar save failed');
 			profile.avatar = draft.avatar;

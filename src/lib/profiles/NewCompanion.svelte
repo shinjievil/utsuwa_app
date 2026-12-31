@@ -11,6 +11,7 @@
 	import { vrmGalleryStore } from '$lib/stores/vrm-gallery.svelte';
 	import { profileManager, profileError } from './manager.svelte';
 	import { SwitchFailure } from './coordination';
+	import { listUploadedModels, type UploadedModel } from './uploaded-models';
 	import type { AppMode } from '$lib/types/character';
 	import { composeStory, describesMinor, emptyCard, readableCard, parseCardFile, CARD_FILE_LIMIT, type StoryCard } from '$lib/story/story';
 	import { EXAMPLES } from '$lib/story/examples';
@@ -53,7 +54,12 @@
 	let reuse = $state(false);
 	let selected = $state('');
 	let error = $state('');
-	const models = $derived(vrmGalleryStore.models.filter(model => model.isDefault));
+	let uploaded = $state.raw<UploadedModel[]>([]);
+	const models = $derived<Array<{ id: string; name: string; previewUrl?: string; from?: string }>>(
+		[...vrmGalleryStore.models.filter(model => model.isDefault), ...uploaded]);
+	async function loadUploaded() {
+		uploaded = await listUploadedModels(profileManager.profiles.filter(p => !p.blocked).map(p => p.id));
+	}
 	const configured = $derived(settingsStore.getConfiguredProviders('llm'));
 	const providers = $derived(LLM_PROVIDERS.filter(provider => configured.includes(provider.id)));
 	const provider = $derived(providers.find(p => p.id === selected) ?? providers[0]);
@@ -99,7 +105,7 @@
 		if (mode === 'story' && !storyPrompts.complete) return void (error = story.missing);
 		try {
 			await profileManager.create({
-				name: name.trim(), avatar,
+				name: name.trim(), avatar, avatarFrom: uploaded.find(model => model.id === avatar)?.from,
 				mode: mode !== 'story' ? mode : describesMinor(card) ? 'companion' : 'dating_sim',
 				speech: mode === 'story' ? storyVoice() : undefined,
 				story: mode === 'story' ? composeStory({ ...card, name: name.trim() }, storyLang(), storyPrompts.roleplay) : undefined,
@@ -115,6 +121,7 @@
 
 <Dialog.Root onOpenChange={open => {
 	if (!open) return;
+	void loadUploaded();
 	name = ''; duplicate = false; mode = 'companion'; card = emptyCard(); cardError = ''; avatar = 'default-sample-b'; reuse = false; selected = ''; error = '';
 }}>
 	<Dialog.Trigger class="btn btn-primary"><Icon name="plus" size={15}/>{m.app_profile_add()}</Dialog.Trigger>
@@ -144,7 +151,7 @@
 						{#each models as model (model.id)}
 							<button type="button" class="avatar" aria-pressed={avatar === model.id} onclick={() => avatar = model.id}>
 								{#if model.previewUrl}<img src={model.previewUrl} alt="" />{:else}<Icon name="user" size={32} />{/if}
-								{model.name}
+								<span class="model-name">{model.name}</span>
 								{#if avatar === model.id}<span class="check"><Icon name="check" size={12} /></span>{/if}
 							</button>
 						{/each}
@@ -212,11 +219,12 @@
 	p { margin: 6px 0 0; }
 	.field, fieldset { display: grid; gap: 6px; min-width: 0; }
 	legend { margin-bottom: 6px; }
-	.avatars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-	.avatar { display: grid; position: relative; place-items: center; gap: 6px; min-height: 80px; background: var(--control-bg); border-radius: var(--radius-panel); padding: 8px; cursor: pointer; }
+	.avatars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-height: 260px; overflow-y: auto; }
+	.avatar { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; place-items: center; gap: 6px; min-height: 80px; background: var(--control-bg); border-radius: var(--radius-panel); padding: 8px; cursor: pointer; }
 	.avatar:hover { background: var(--control-hover); }
 	.avatar[aria-pressed=true] { background: var(--control-selected); }
 	.avatar img { width: 64px; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-control); }
+	.model-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.check { display: grid; place-items: center; position: absolute; right: 6px; top: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--accent-contrast); }
 	.story-sources { display: flex; flex-wrap: wrap; gap: 8px; }
 	.story-file { position: absolute; width: 1px; height: 1px; opacity: 0; }
