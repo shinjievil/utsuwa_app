@@ -6,7 +6,7 @@ El número después del guion (`0.24.0-25`) es la compilación; cada apartado co
 
 Antes de publicar una versión, anota sus cambios arriba en un apartado `## Próxima versión`; al publicarla, cambia ese título por su número.
 
-## Próxima versión
+## 0.24.0-40 · 31/12/2026
 
 ### Corregido
 - **Google:** cuando rechaza el acceso (error 403), se muestra el motivo en lugar de la lista de herramientas en bruto.
