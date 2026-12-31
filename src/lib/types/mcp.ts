@@ -7,7 +7,8 @@ export type McpTransport = 'http' | 'stdio';
  * (localStorage) and are only sent to the configured server — never to the LLM
  * and never logged.
  */
-export type McpAuth = { type: 'none' } | { type: 'bearer'; token: string };
+// 'google' holds no token: Android hands one out for each request.
+export type McpAuth = { type: 'none' } | { type: 'bearer'; token: string } | { type: 'google' };
 
 export interface McpServerConfig {
 	id: string;

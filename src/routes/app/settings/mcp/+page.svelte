@@ -13,6 +13,7 @@
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import Switch from '$lib/components/ui/Switch.svelte';
 	import { m } from '$lib/paraglide/messages';
+	import GoogleConnect from '$lib/services/google/GoogleConnect.svelte';
 
 	// ── Form state (shared for add + edit) ──────────────────────────────────
 	let showForm = $state(false);
@@ -240,6 +241,8 @@
 	{/if}
 
 	{#if mcpStore.serverEnabled}
+		<GoogleConnect />
+
 		<SettingsSection title={m.app_set_mcp_servers()}>
 			{#snippet actions()}
 				<Button variant="secondary" onclick={() => (showForm && !isEditing ? resetForm() : openAddForm())}>
@@ -425,6 +428,7 @@
 									onchange={() => mcpStore.toggleServer(server.id)}
 									label={m.app_set_mcp_enable({ name: server.name })}
 								/>
+								{#if server.auth?.type !== 'google'}
 								<Button
 									variant="ghost"
 									onclick={() => openEditForm(server)}
@@ -433,6 +437,7 @@
 								>
 									<Icon name="pencil" size={13} />
 								</Button>
+								{/if}
 								<Button
 									variant="danger"
 									onclick={() => mcpStore.removeServer(server.id)}

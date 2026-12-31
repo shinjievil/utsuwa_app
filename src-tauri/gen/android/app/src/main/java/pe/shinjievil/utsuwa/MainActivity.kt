@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.webkit.WebView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -16,6 +17,11 @@ class MainActivity : TauriActivity() {
   private var speech: SpeechBridge? = null
   private var voices: TtsBridge? = null
   private val appLock by lazy { AppLock(this) }
+  private var google: GoogleBridge? = null
+  private val googleConsent =
+    registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+      google?.onResult(result.data)
+    }
   private val microphone =
     registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
       speech?.onMicrophonePermission(granted)
@@ -47,6 +53,8 @@ class MainActivity : TauriActivity() {
     voices = TtsBridge(this, webView).also { webView.addJavascriptInterface(it, "UtsuwaTtsNative") }
     webView.addJavascriptInterface(UpdateBridge(this, webView), "UtsuwaUpdateNative")
     webView.addJavascriptInterface(ClipboardBridge(this), "UtsuwaClipboardNative")
+    google = GoogleBridge(this, webView) { request: IntentSenderRequest -> googleConsent.launch(request) }
+      .also { webView.addJavascriptInterface(it, "UtsuwaGoogleNative") }
     appLock.webView = webView
     webView.addJavascriptInterface(appLock, "UtsuwaLockNative")
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return

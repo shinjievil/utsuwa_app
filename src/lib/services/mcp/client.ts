@@ -6,6 +6,14 @@
  */
 import type { McpServerConfig, McpTool, McpToolResult } from '$lib/types/mcp';
 import { createHttpMcpClient, type FetchLike } from './http-client.ts';
+import { googleToken } from '../google/auth.ts';
+import { isGoogleUrl, isReadTool } from '../google/guard.ts';
+
+async function authorized(config: McpServerConfig): Promise<McpServerConfig> {
+	if (config.auth?.type !== 'google') return config;
+	if (!isGoogleUrl(config.url ?? '')) throw new Error('The Google sign-in is only used with Google servers.');
+	return { ...config, auth: { type: 'bearer', token: await googleToken() } };
+}
 
 let clientPromise: Promise<ReturnType<typeof createHttpMcpClient>> | null = null;
 
@@ -25,7 +33,8 @@ export async function listTools(config: McpServerConfig): Promise<McpTool[]> {
 		throw new Error('stdio MCP servers are only available in the server (web) build.');
 	}
 	const client = await getHttpClient();
-	return client.listTools(config);
+	const tools = await client.listTools(await authorized(config));
+	return config.auth?.type === 'google' ? tools.filter((tool) => isReadTool(tool.name)) : tools;
 }
 
 export async function callTool(
@@ -41,5 +50,12 @@ export async function callTool(
 		};
 	}
 	const client = await getHttpClient();
-	return client.callTool(config, toolName, args);
+	if (config.auth?.type === 'google' && !isReadTool(toolName)) {
+		return { toolName, content: 'Error: the Google connection is read-only.', isError: true };
+	}
+	try {
+		return await client.callTool(await authorized(config), toolName, args);
+	} catch (error) {
+		return { toolName, content: `Error: ${error instanceof Error ? error.message : error}`, isError: true };
+	}
 }

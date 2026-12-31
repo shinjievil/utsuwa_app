@@ -9,6 +9,7 @@ Antes de publicar una versión, anota sus cambios arriba en un apartado `## Pró
 ## Próxima versión
 
 ### Añadido
+- **Conectar con Google** (Ajustes > MCP): el compañero puede leer correo, calendario, Drive, documentos y contactos. Solo lectura. Requiere configurar un proyecto propio en Google Cloud.
 - Al **crear un personaje** puedes elegir los **modelos 3D que ya subiste**, además de los incluidos.
 
 ### Cambiado
