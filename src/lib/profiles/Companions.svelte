@@ -4,6 +4,7 @@
 	import { finishStoryRemoval, isStory, removeStory } from '$lib/story/remove';
 	import { Dialog } from 'bits-ui';
 	import { m } from '$lib/paraglide/messages';
+	import { getLocale } from '$lib/paraglide/runtime';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
@@ -21,6 +22,9 @@
 	// Only story characters can be deleted straight from the edit dialog.
 	let story = $state(false);
 	let removing = $state(false);
+	// A story character is deleted with a plain yes or no, without typing its name.
+	const quick = $derived(deleting && story);
+	const es = getLocale() === 'es';
 	onMount(() => void finishStoryRemoval().catch(e => (error = profileError(e))));
 	async function remove(profile: Profile) {
 		error = '';
@@ -42,7 +46,6 @@
 		editing = profile;
 		deleting = remove;
 		name = remove ? '' : profile.name;
-		if (remove) return;
 		story = false;
 		void isStory(profile).then(value => { if (editing?.id === profile.id) story = value; });
 	}
@@ -109,12 +112,14 @@
 				{@const profile = editing}
 				<form onsubmit={event => {
 					event.preventDefault();
-					if (deleting && name === profile.name) void (profile.archived ? change({ type: 'remove', id: profile.id }) : remove(profile));
+					if (deleting && (quick || name === profile.name)) void (profile.archived ? change({ type: 'remove', id: profile.id }) : remove(profile));
 					else if (!deleting) void change({ type: 'rename', id: profile.id, name });
 				}}>
 					<Dialog.Title class="title">{deleting ? m.app_profile_delete_title({ name: profile.name }) : m.app_profile_rename()}</Dialog.Title>
-					<Dialog.Description class="hint">{deleting ? m.app_profile_delete_hint({ name: profile.name }) : m.app_profile_rename_hint()}</Dialog.Description>
-					<label>{m.app_profile_label()}<input class="settings-field" dir="auto" maxlength={Math.max(profile.name.length, 64)} required bind:value={name} /></label>
+					<Dialog.Description class="hint">{quick ? (es ? 'Se borrarán para siempre el personaje, sus conversaciones, recuerdos y archivos.' : 'This permanently deletes the character, its conversations, memories and files.') : deleting ? m.app_profile_delete_hint({ name: profile.name }) : m.app_profile_rename_hint()}</Dialog.Description>
+					{#if !quick}
+						<label>{m.app_profile_label()}<input class="settings-field" dir="auto" maxlength={Math.max(profile.name.length, 64)} required bind:value={name} /></label>
+					{/if}
 					{#if error}<p role="alert">{error}</p>{/if}
 					<footer>
 						{#if !deleting && profile.id !== profileManager.active.id}
@@ -123,9 +128,9 @@
 						{#if !deleting && story}
 							<Button type="button" variant="danger" onclick={() => edit(profile, true)}>{m.app_set_delete()}</Button>
 						{/if}
-						<Dialog.Close type="button" class="btn btn-ghost">{m.app_data_cancel()}</Dialog.Close>
-						<Button type="submit" variant={deleting ? 'danger' : 'primary'} disabled={removing || (deleting ? name !== profile.name : !name.trim() || name.trim() === profile.name)}>
-							{deleting ? m.app_set_delete() : m.app_profile_rename()}
+						<Dialog.Close type="button" class="btn btn-ghost">{quick ? 'No' : m.app_data_cancel()}</Dialog.Close>
+						<Button type="submit" variant={deleting ? 'danger' : 'primary'} disabled={removing || (deleting ? !quick && name !== profile.name : !name.trim() || name.trim() === profile.name)}>
+							{quick ? (es ? 'Sí' : 'Yes') : deleting ? m.app_set_delete() : m.app_profile_rename()}
 						</Button>
 					</footer>
 				</form>
