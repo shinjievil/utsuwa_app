@@ -6,6 +6,11 @@ El número después del guion (`0.24.0-25`) es la compilación; cada apartado co
 
 Antes de publicar una versión, anota sus cambios arriba en un apartado `## Próxima versión`; al publicarla, cambia ese título por su número.
 
+## Próxima versión
+
+### Corregido
+- **Gemini en vivo** no conectaba con las claves nuevas de Google: ahora usa un pase temporal. Si falla, muestra el motivo que da Google.
+
 ## 0.24.0-48 · 31/12/2026
 
 ### Añadido

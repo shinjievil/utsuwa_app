@@ -6,6 +6,8 @@ import { ttsStore } from '$lib/stores/tts.svelte';
 import { prepareMcpTurn, runToolCall } from '$lib/services/chat/companion-chat';
 import { recordTurn } from '$lib/engine/memory-session';
 import { applyPromptMacros } from '$lib/ai/prompt-builder';
+import { providerFetch } from '$lib/services/platform/provider-fetch';
+import { liveToken } from './token';
 import { LIVE_URL, OUTPUT_RATE, decodeAudio, encodeAudio, setupMessage } from './protocol';
 
 type Line = { id: string; role: 'user' | 'assistant'; text: string };
@@ -90,11 +92,16 @@ function createLive() {
 				security
 			].filter(Boolean).join('\n\n');
 
-			const ws = (socket = new WebSocket(`${LIVE_URL}?key=${encodeURIComponent(apiKey)}`));
+			const token = await liveToken(apiKey, providerFetch, abort.signal);
+			if (abort.signal.aborted) return;
+			const ws = (socket = new WebSocket(`${LIVE_URL}?access_token=${encodeURIComponent(token)}`));
+			// Read in arrival order; Google sends its JSON as binary frames.
+			ws.binaryType = 'arraybuffer';
 			const send = (message: object) => ws.readyState === WebSocket.OPEN && ws.send(JSON.stringify(message));
 			ws.onopen = () => send(setupMessage({ system, voice, tools: mcpTools }));
-			ws.onerror = () => stop('No se pudo conectar con Gemini Live.');
-			ws.onclose = (event) => stop(event.reason || 'Gemini cerró la conversación.');
+			// The close that follows any error carries the reason.
+			ws.onclose = (event) =>
+				stop(`${status === 'on' ? 'Gemini cerró la conversación' : 'No se pudo conectar con Gemini Live'} (${event.code}${event.reason ? `: ${event.reason}` : ''}).`);
 
 			const microphone = () => {
 				const source = audio.createMediaStreamSource(stream!);
@@ -127,8 +134,8 @@ function createLive() {
 				};
 			};
 
-			ws.onmessage = async (event) => {
-				const message = JSON.parse(typeof event.data === 'string' ? event.data : await event.data.text());
+			ws.onmessage = (event) => {
+				const message = JSON.parse(typeof event.data === 'string' ? event.data : new TextDecoder().decode(event.data));
 				if (abort.signal.aborted) return;
 				if (message.setupComplete) {
 					status = 'on';

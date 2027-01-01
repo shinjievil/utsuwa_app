@@ -1,7 +1,7 @@
 // The Gemini Live API messages this app uses. Node-tested module: no $lib imports.
 export const LIVE_MODEL = 'gemini-3.8-live';
 export const LIVE_URL =
-	'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
+	'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained';
 export const INPUT_RATE = 16_000;
 export const OUTPUT_RATE = 24_000;
 export const LIVE_VOICES = ['Kore', 'Aoede', 'Leda', 'Puck', 'Charon', 'Fenrir'] as const;
