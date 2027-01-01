@@ -88,6 +88,7 @@ export interface McpCollectedToolCall {
 	id: string;
 	name: string;
 	args: Record<string, unknown>;
+	extra?: unknown;
 }
 
 /** What a tool may do: the saved choice, else the server's "ask first" setting. */

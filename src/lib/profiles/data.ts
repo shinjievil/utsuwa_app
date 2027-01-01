@@ -20,6 +20,8 @@ export type NewProfile = {
 	avatarFrom?: string;
 	mode: AppMode;
 	story?: StorySetup;
+	/** «Asistente AI»: its instructions; chat and voice start switched on. */
+	assistant?: string;
 	provider?: { id: string; apiKey?: string; baseUrl?: string; model?: string };
 	/** Story characters start with a voice. */
 	speech?: { id: string; voiceId?: string; model?: string; language?: string; apiKey?: string; baseUrl?: string };
@@ -73,6 +75,7 @@ async function prepareProfile(draft: NewProfile, publish: Publish) {
 			state.systemPrompt = state.systemPrompt.replace('named Utsuwa', 'named {{char}}');
 			state.appMode = draft.mode;
 			if (draft.mode === 'companion') state.relationshipStage = 'companion';
+			if (draft.assistant) state.systemPrompt = draft.assistant;
 			if (draft.story) {
 				state.systemPrompt = draft.story.systemPrompt;
 				state.customSystemPrompt = draft.story.customSystemPrompt;
@@ -102,7 +105,7 @@ async function prepareProfile(draft: NewProfile, publish: Publish) {
 			// A story starts talking right away, so its chat and voice come switched on.
 			const enable = (module: string, settings: object) =>
 				save(names.localStorageModulePrefix + module, JSON.stringify({ enabled: true, configured: true, settings }));
-			if (draft.story && draft.provider) enable('consciousness', { activeProvider: draft.provider.id, activeModel: draft.provider.model ?? '' });
+			if ((draft.story || draft.assistant) && draft.provider) enable('consciousness', { activeProvider: draft.provider.id, activeModel: draft.provider.model ?? '' });
 			if (draft.speech) {
 				const { id: activeProvider, voiceId, model, language } = draft.speech;
 				enable('speech', { activeProvider, activeVoiceId: voiceId ?? '', activeModel: model ?? '', activeLanguage: language ?? '' });

@@ -80,6 +80,8 @@ import {
 	type ToolResultEntry
 } from '$lib/services/mcp/loop';
 import type { McpCollectedToolCall, McpTool } from '$lib/types/mcp';
+import { ASSISTANT_MODEL } from '$lib/profiles/assistant';
+import { SEARCH_SERVER, SEARCH_TOOL, SEARCH_TOOL_INFO, googleSearch } from '$lib/services/google/search';
 import { isCalendarWrite } from '$lib/services/google/guard';
 import { permissionFor } from '$lib/types/mcp';
 import type { TTSProvider } from '$lib/types';
@@ -462,11 +464,11 @@ export async function sendCompanionMessage(
 				);
 			}
 
-			const onToolCall = (name: string, args: Record<string, unknown>, id?: string) => {
+			const onToolCall = (name: string, args: Record<string, unknown>, id?: string, extra?: unknown) => {
 				if (signal.aborted) return;
 				bumpStall();
 				sawToolCall = true;
-				roundCalls.push({ id: id ?? `call_${round}_${roundCalls.length}`, name, args });
+				roundCalls.push({ id: id ?? `call_${round}_${roundCalls.length}`, name, args, ...(extra ? { extra } : {}) });
 				// An MCP tool that happens to be named like a speech tool must not
 				// be treated as one.
 				const pseudo = mcpToolNames.has(name) ? null : pseudoCallFromTool(name, args);
@@ -781,6 +783,8 @@ async function prepareMcpTurn(provider: string, content: string) {
 	if (provider !== 'anthropic' && phoneAvailable() && callsAllowed() && !mcpTools.some((tool) => tool.name === CALL_TOOL)) {
 		mcpTools.push(CALL_TOOL_INFO);
 	}
+	// With Gemini answering, it can also search Google.
+	if (provider === 'google' && !mcpTools.some((tool) => tool.name === SEARCH_TOOL)) mcpTools.push(SEARCH_TOOL_INFO);
 	// Hardening is on unless opted out: tool results are untrusted data and
 	// state-changing actions need an explicit user request.
 	const confirmToolNames = new Set(parseToolNameList(publicEnv.PUBLIC_MCP_CONFIRM_TOOLS));
@@ -817,6 +821,7 @@ async function runToolCall(
 	}
 	const tool = findMcpTool(mcpTools, call.name);
 	if (tool?.serverId === CALL_SERVER) return runPhoneCall(call, signal);
+	if (tool?.serverId === SEARCH_SERVER) return runGoogleSearch(call, signal);
 	const server = tool
 		? mcpStore.servers.find((s) => s.id === tool.serverId && s.enabled)
 		: undefined;
@@ -845,6 +850,17 @@ async function runToolCall(
 	const result = await callTool(server, call.name, call.args);
 	const content = result.isError ? `Error: ${result.content}` : result.content;
 	return { call, content: capToolResult(content), injectAsUser: server.injectResultsAsUser };
+}
+
+async function runGoogleSearch(call: McpCollectedToolCall, signal: AbortSignal): Promise<ToolResultEntry> {
+	try {
+		const model = modulesStore.getModuleSettings('consciousness').activeModel || ASSISTANT_MODEL;
+		const apiKey = settingsStore.getProviderConfig('google').apiKey ?? '';
+		return { call, content: await googleSearch(String(call.args.query ?? ''), model, apiKey, signal) };
+	} catch (error) {
+		if (signal.aborted) throw signal.reason;
+		return { call, content: `Error: ${error instanceof Error ? error.message : error}` };
+	}
 }
 
 async function runPhoneCall(call: McpCollectedToolCall, signal: AbortSignal): Promise<ToolResultEntry> {

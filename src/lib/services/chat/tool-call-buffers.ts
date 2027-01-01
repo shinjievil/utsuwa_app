@@ -7,12 +7,15 @@ export interface ToolCallBuffer {
 	id: string;
 	name: string;
 	args: string;
+	/** Provider data to send back with the call (Gemini's thought signature). */
+	extra?: unknown;
 }
 
 export type ToolCallHandler = (
 	name: string,
 	args: Record<string, unknown>,
-	id: string
+	id: string,
+	extra?: unknown
 ) => void;
 
 /**
@@ -28,7 +31,10 @@ export function emitToolCalls(
 	for (const [index, buf] of buffers) {
 		if (!buf.name) continue;
 		try {
-			onToolCall(buf.name, buf.args ? JSON.parse(buf.args) : {}, buf.id || `call_${index}`);
+			const args = buf.args ? JSON.parse(buf.args) : {};
+			const id = buf.id || `call_${index}`;
+			if (buf.extra) onToolCall(buf.name, args, id, buf.extra);
+			else onToolCall(buf.name, args, id);
 		} catch {
 			// Skip malformed tool call arguments
 		}

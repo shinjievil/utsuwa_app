@@ -349,13 +349,16 @@ function processStreamLine(
 		// OpenAI-compatible tool calls
 		if (json.choices?.[0]?.delta?.tool_calls && onToolCall && toolCallBuffers) {
 			for (const tc of json.choices[0].delta.tool_calls) {
-				const index = tc.index ?? 0;
+				let index = tc.index ?? 0;
+				// A different id on a used index is another call.
+				while (tc.id && toolCallBuffers.get(index)?.id && toolCallBuffers.get(index)!.id !== tc.id) index++;
 				if (!toolCallBuffers.has(index)) {
 					toolCallBuffers.set(index, { id: '', name: '', args: '' });
 				}
 				const buf = toolCallBuffers.get(index)!;
 				// The id arrives with the first delta of a call.
 				if (tc.id && !buf.id) buf.id = tc.id;
+				if (tc.extra_content) buf.extra = tc.extra_content;
 				if (tc.function?.name) buf.name += tc.function.name;
 				if (tc.function?.arguments) buf.args += tc.function.arguments;
 				// Fire when the stop reason signals completion (stream end)

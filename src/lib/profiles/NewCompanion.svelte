@@ -12,6 +12,7 @@
 	import { profileManager, profileError } from './manager.svelte';
 	import { SwitchFailure } from './coordination';
 	import { deleteUploadedModel, listUploadedModels, profilesUsing, type UploadedModel } from './uploaded-models';
+	import { ASSISTANT_MODEL, ASSISTANT_PROVIDER, assistantPrompt } from './assistant';
 	import { getLocale } from '$lib/paraglide/runtime';
 	import { withProfileWrite } from './runtime';
 	import type { AppMode } from '$lib/types/character';
@@ -27,7 +28,9 @@
 	let duplicate = $state(false);
 	let footer = $state<HTMLElement>();
 	let name = $state('');
-	let mode = $state<AppMode | 'story'>('companion');
+	let mode = $state<AppMode | 'story' | 'assistant'>('companion');
+	let geminiKey = $state('');
+	const savedGemini = $derived(settingsStore.getProviderConfig(ASSISTANT_PROVIDER));
 	let card = $state<StoryCard>(emptyCard());
 	let cardError = $state('');
 	const story = storyStrings();
@@ -122,7 +125,7 @@
 	}
 
 	// A new companion starts with no chat. For a story, offer the one in use.
-	function chooseMode(next: AppMode | 'story') {
+	function chooseMode(next: AppMode | 'story' | 'assistant') {
 		mode = next;
 		const current = activeChat.activeProvider;
 		if (next !== 'story' || !current || !providers.some(p => p.id === current)) return;
@@ -141,13 +144,18 @@
 		event.preventDefault();
 		error = '';
 		if (mode === 'story' && !storyPrompts.complete) return void (error = story.missing);
+		const assistant = mode === 'assistant';
+		const apiKey = geminiKey.trim() || savedGemini.apiKey;
+		if (assistant && !apiKey) return void (error = es ? 'Falta la clave de Gemini.' : 'The Gemini key is missing.');
 		try {
 			await profileManager.create({
 				name: name.trim(), avatar, avatarFrom: uploaded.find(model => model.id === avatar)?.from,
-				mode: mode !== 'story' ? mode : describesMinor(card) ? 'companion' : 'dating_sim',
-				speech: mode === 'story' ? storyVoice() : undefined,
+				mode: mode === 'assistant' ? 'companion' : mode !== 'story' ? mode : describesMinor(card) ? 'companion' : 'dating_sim',
+				speech: mode === 'story' || assistant ? storyVoice() : undefined,
+				assistant: assistant ? assistantPrompt(es) : undefined,
 				story: mode === 'story' ? composeStory({ ...card, name: name.trim() }, storyLang(), storyPrompts.roleplay) : undefined,
-				provider: reuse && provider ? { id: provider.id, apiKey: connection.apiKey, baseUrl: connection.baseUrl,
+				provider: assistant ? { id: ASSISTANT_PROVIDER, apiKey, baseUrl: savedGemini.baseUrl, model: ASSISTANT_MODEL }
+					: reuse && provider ? { id: provider.id, apiKey: connection.apiKey, baseUrl: connection.baseUrl,
 					model: activeChat.activeProvider === provider.id ? activeChat.activeModel : provider.models?.[0]?.id } : undefined
 			});
 		} catch (e) {
@@ -161,7 +169,7 @@
 	if (!open) return;
 	void loadUploaded();
 	doomed = undefined; inUse = '';
-	name = ''; duplicate = false; mode = 'companion'; card = emptyCard(); cardError = ''; avatar = 'default-sample-b'; reuse = false; selected = ''; error = '';
+	name = ''; geminiKey = ''; duplicate = false; mode = 'companion'; card = emptyCard(); cardError = ''; avatar = 'default-sample-b'; reuse = false; selected = ''; error = '';
 }}>
 	<Dialog.Trigger class="btn btn-primary"><Icon name="plus" size={15}/>{m.app_profile_add()}</Dialog.Trigger>
 	<Dialog.Portal>
@@ -216,7 +224,8 @@
 				<div class="mode">
 					<span>{m.app_set_app_mode()}</span>
 					<SegmentedControl label={m.app_set_app_mode()} value={mode} onchange={chooseMode}
-						options={[{ value: 'companion', label: m.app_set_mode_companion(), icon: 'sparkles' }, { value: 'dating_sim', label: m.app_set_mode_dating(), icon: 'heart' }, { value: 'story', label: story.mode, icon: 'user' }]} compact />
+						options={[{ value: 'companion', label: m.app_set_mode_companion(), icon: 'sparkles' }, { value: 'dating_sim', label: m.app_set_mode_dating(), icon: 'heart' }, { value: 'story', label: story.mode, icon: 'user' },
+							{ value: 'assistant', label: es ? 'Asistente AI' : 'AI assistant', icon: 'sparkles' }]} compact />
 				</div>
 				{#if mode === 'story'}
 					<fieldset>
@@ -241,6 +250,17 @@
 						{/each}
 					</fieldset>
 				{/if}
+				{#if mode === 'assistant'}
+					<fieldset>
+						<legend>Google Gemini</legend>
+						<p>{es ? 'Tu avatar contesta con Gemini: habla, mueve la boca, escribe en el chat y puede buscar en Google.' : 'Your avatar answers with Gemini: it speaks, moves its mouth, writes in the chat and can search Google.'}</p>
+						<label class="field">{es ? 'Clave de API de Gemini' : 'Gemini API key'}
+							<input class="settings-field" type="password" autocomplete="off" bind:value={geminiKey}
+								placeholder={savedGemini.apiKey ? (es ? 'Se usará la que ya guardaste' : 'Your saved key will be used') : ''} />
+						</label>
+						<p><a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">{es ? 'Crear una clave en Google AI Studio' : 'Create a key in Google AI Studio'}</a></p>
+					</fieldset>
+				{:else}
 				<fieldset>
 					<legend>{m.app_profile_provider()}</legend>
 					{#if providers.length}
@@ -254,6 +274,7 @@
 						<p>{m.app_profile_connection_hint()}</p>
 					{:else}<p>{m.app_profile_fresh_hint()}</p>{/if}
 				</fieldset>
+				{/if}
 				{#if error}<p role="alert">{error}</p>{/if}
 				<footer bind:this={footer}>
 					<Dialog.Close type="button" class="btn btn-ghost">{m.app_data_cancel()}</Dialog.Close>

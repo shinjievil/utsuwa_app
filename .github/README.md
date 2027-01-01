@@ -22,6 +22,7 @@ Compañero de IA con avatar 3D, basado en [Utsuwa](https://github.com/JuiceBoxxG
 | Leer tu correo, calendario, Drive, documentos y contactos de Google; crear y editar eventos (MCP) | **Ajustes > MCP > Conectar con Google** |
 | Permisos por herramienta: una vez, siempre o nunca | **Ajustes > MCP > Permisos** |
 | Hacer llamadas desde el chat, confirmando cada una | En el chat: «llama a…» |
+| Asistente AI con Google Gemini y avatar 3D | **Añadir compañero > Asistente AI** |
 | Voces del teléfono, gratis | **Ajustes > Personaje** o voz (TTS) |
 | Voz a texto con el teléfono, DeepSeek o servidor propio | **Ajustes > STT** |
 

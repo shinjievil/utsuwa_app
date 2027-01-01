@@ -50,6 +50,7 @@ export interface OpenAiToolCall {
 	id: string;
 	type: 'function';
 	function: { name: string; arguments: string };
+	extra_content?: unknown;
 }
 
 // Type aliases (not interfaces) so the definitions stay assignable to the
@@ -110,7 +111,8 @@ export function toOpenAiToolCalls(calls: McpCollectedToolCall[]): OpenAiToolCall
 	return calls.map((call) => ({
 		id: call.id,
 		type: 'function',
-		function: { name: call.name, arguments: JSON.stringify(call.args) }
+		function: { name: call.name, arguments: JSON.stringify(call.args) },
+		...(call.extra ? { extra_content: call.extra } : {})
 	}));
 }
 

@@ -200,6 +200,15 @@ test('llm transport and active model', async (t) => {
 			}
 			fx.tauri = false;
 		});
+		await t.test('direct tool calls keep Gemini thought signatures and stay separate without indexes', async (t) => {
+			fx.tauri = true;
+			const call = (id: string, extra?: object) => `data: ${JSON.stringify({ choices: [{ delta: { tool_calls: [{ id, type: 'function', function: { name: 'look', arguments: '{}' }, ...(extra ? { extra_content: extra } : {}) }] } }] })}\n\n`;
+			t.mock.method(globalThis, 'fetch', async () => new Response(call('a', { google: { thought_signature: 'S' } }) + call('b')));
+			const calls: unknown[][] = [];
+			await streamChat({ provider: 'google', model: 'm', apiKey: 'k', messages: [], systemPrompt: '' }, () => {}, (...args: unknown[]) => calls.push(args));
+			assert.deepEqual(calls, [['look', {}, 'a', { google: { thought_signature: 'S' } }], ['look', {}, 'b']]);
+			fx.tauri = false;
+		});
 	} finally {
 		await server.close();
 		delete globals.__llmTest;
