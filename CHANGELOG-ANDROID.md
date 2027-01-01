@@ -6,6 +6,11 @@ El número después del guion (`0.24.0-25`) es la compilación; cada apartado co
 
 Antes de publicar una versión, anota sus cambios arriba en un apartado `## Próxima versión`; al publicarla, cambia ese título por su número.
 
+## Próxima versión
+
+### Añadido
+- **Crear y editar eventos de Google Calendar**, confirmando cada cambio. Requiere añadir el permiso `calendar.events` en Google Cloud y volver a tocar «Conectar con Google».
+
 ## 0.24.0-44 · 31/12/2026
 
 ### Añadido

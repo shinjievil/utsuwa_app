@@ -80,6 +80,7 @@ import {
 	type ToolResultEntry
 } from '$lib/services/mcp/loop';
 import type { McpCollectedToolCall, McpTool } from '$lib/types/mcp';
+import { isCalendarWrite } from '$lib/services/google/guard';
 import { permissionFor } from '$lib/types/mcp';
 import type { TTSProvider } from '$lib/types';
 import type { EventDefinition } from '$lib/types/events';
@@ -829,9 +830,11 @@ async function runToolCall(
 	if (permission === 'never') {
 		return { call, content: `The user does not allow tool "${call.name}"; it was NOT executed.` };
 	}
+	// Calendar changes can email guests, so they are confirmed every time.
+	const onceOnly = server.auth?.type === 'google' && isCalendarWrite(server.url ?? '', call.name);
 	if (
-		permission === 'ask' &&
-		!(await mcpStore.confirmToolCall({ serverId: server.id, serverName: server.name, toolName: call.name, args: call.args }, signal))
+		(permission === 'ask' || onceOnly) &&
+		!(await mcpStore.confirmToolCall({ serverId: server.id, serverName: server.name, toolName: call.name, args: call.args, ...(onceOnly ? { onceOnly } : {}) }, signal))
 	) {
 		return {
 			call,

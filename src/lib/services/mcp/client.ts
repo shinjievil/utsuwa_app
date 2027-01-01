@@ -7,7 +7,7 @@
 import type { McpServerConfig, McpTool, McpToolResult } from '$lib/types/mcp';
 import { createHttpMcpClient, type FetchLike } from './http-client.ts';
 import { googleToken } from '../google/auth.ts';
-import { isGoogleUrl, isReadTool } from '../google/guard.ts';
+import { isAllowedTool, isCalendarWrite, isGoogleUrl } from '../google/guard.ts';
 import { PHONE_TOOL, PHONE_TOOL_INFO, isContactsServer, searchPhones } from '../google/phones.ts';
 
 async function authorized(config: McpServerConfig): Promise<McpServerConfig> {
@@ -36,7 +36,12 @@ export async function listTools(config: McpServerConfig): Promise<McpTool[]> {
 	const client = await getHttpClient();
 	const tools = await client.listTools(await authorized(config));
 	if (config.auth?.type !== 'google') return tools;
-	const read = tools.filter((tool) => isReadTool(tool.name));
+	const url = config.url ?? '';
+	// The model needs today's date to turn «mañana a las 5» into an event.
+	const now = `The user's time now: ${new Date().toString()}.`;
+	const read = tools
+		.filter((tool) => isAllowedTool(url, tool.name))
+		.map((tool) => (isCalendarWrite(url, tool.name) ? { ...tool, description: `${tool.description ?? ''}\n${now}` } : tool));
 	if (isContactsServer(config.url)) read.push({ serverId: config.id, serverName: config.name, ...PHONE_TOOL_INFO });
 	return read;
 }
@@ -54,8 +59,8 @@ export async function callTool(
 		};
 	}
 	const client = await getHttpClient();
-	if (config.auth?.type === 'google' && !isReadTool(toolName)) {
-		return { toolName, content: 'Error: the Google connection is read-only.', isError: true };
+	if (config.auth?.type === 'google' && !isAllowedTool(config.url ?? '', toolName)) {
+		return { toolName, content: 'Error: this action is not allowed with the Google connection.', isError: true };
 	}
 	try {
 		if (toolName === PHONE_TOOL && config.auth?.type === 'google' && isContactsServer(config.url)) {

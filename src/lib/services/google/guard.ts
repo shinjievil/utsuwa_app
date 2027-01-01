@@ -19,5 +19,12 @@ export function isGoogleUrl(url: string): boolean {
 	}
 }
 
-/** Read-only connection: tools that create, change or send are not offered. */
+/** Tools that only read. */
 export const isReadTool = (name: string) => /^(search|list|get|read|download|suggest)_/.test(name);
+
+/** The only changes allowed: creating and editing calendar events. Never deleting or sending. */
+export function isCalendarWrite(url: string, name: string): boolean {
+	return isGoogleUrl(url) && new URL(url).hostname === 'calendarmcp.googleapis.com' && /^(create|update)_event$/.test(name);
+}
+
+export const isAllowedTool = (url: string, name: string) => isReadTool(name) || isCalendarWrite(url, name);

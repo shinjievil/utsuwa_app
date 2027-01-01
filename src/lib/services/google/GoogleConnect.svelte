@@ -39,8 +39,8 @@
 
 {#if available}
 	<SettingsSection title="Google" description={es
-		? 'Deja que tu compañero lea tu correo, calendario, Drive, documentos y contactos. No puede enviar, crear ni borrar. Lo que lea se envía a tu proveedor de IA.'
-		: 'Lets your companion read your mail, calendar, Drive, documents and contacts. It cannot send, create or delete. What it reads is sent to your AI provider.'}>
+		? 'Deja que tu compañero lea tu correo, calendario, Drive, documentos y contactos, y crear o editar eventos de tu calendario (confirmando cada uno). No puede enviar correos ni borrar. Lo que lea se envía a tu proveedor de IA.'
+		: 'Lets your companion read your mail, calendar, Drive, documents and contacts, and create or edit calendar events (you confirm each one). It cannot send mail or delete. What it reads is sent to your AI provider.'}>
 		<div class="google">
 			<Button disabled={busy} onclick={connect}>{es ? 'Conectar con Google' : 'Connect with Google'}</Button>
 			{#if connected.length}<Button variant="ghost" onclick={disconnect}>{es ? 'Desconectar' : 'Disconnect'}</Button>{/if}

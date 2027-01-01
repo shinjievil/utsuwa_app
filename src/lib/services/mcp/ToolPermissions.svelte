@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import { mcpStore } from '$lib/stores/mcp.svelte';
+	import { isCalendarWrite } from '$lib/services/google/guard';
 	import { getLocale } from '$lib/paraglide/runtime';
 	import { callsAllowed, phoneAvailable, setCallsAllowed } from '$lib/services/phone/phone';
 
@@ -44,7 +45,9 @@
 							value={server.toolPermissions?.[tool.name] ?? (server.askBeforeRun === false ? 'always' : 'ask')}
 							onchange={(e) => mcpStore.setToolPermission(server.id, tool.name, e.currentTarget.value as 'ask' | 'always' | 'never')}>
 							<option value="ask">{es ? 'Preguntar' : 'Ask'}</option>
-							<option value="always">{es ? 'Siempre' : 'Always'}</option>
+							{#if !(server.auth?.type === 'google' && isCalendarWrite(server.url ?? '', tool.name))}
+								<option value="always">{es ? 'Siempre' : 'Always'}</option>
+							{/if}
 							<option value="never">{es ? 'Nunca' : 'Never'}</option>
 						</select>
 					</label>

@@ -5,6 +5,8 @@
 
 	import { getLocale } from '$lib/paraglide/runtime';
 
+	import { CALL_TOOL } from '$lib/services/phone/phone';
+
 	const es = getLocale() === 'es';
 	const request = $derived(mcpStore.pendingConfirmation);
 	const argsText = $derived(request ? JSON.stringify(request.args, null, 2) : '');
@@ -19,7 +21,7 @@
  <div {...props} class="mcp-confirm ui-dialog">
 		{#if request}
 			<Dialog.Title class="mcp-confirm-title">
-				{request.onceOnly ? (es ? '¿Hacer esta llamada?' : 'Place this call?') : es ? `¿Ejecutar ${request.toolName}?` : `Run ${request.toolName}?`}
+				{request.toolName === CALL_TOOL ? (es ? '¿Hacer esta llamada?' : 'Place this call?') : es ? `¿Ejecutar ${request.toolName}?` : `Run ${request.toolName}?`}
 			</Dialog.Title>
 			<Dialog.Description class="mcp-confirm-desc">
 				{es ? 'Tu compañero quiere usar' : 'Your companion wants to use'} <strong>{request.serverName}</strong>
@@ -29,7 +31,9 @@
 			<div class="mcp-confirm-actions">
 				{#if request.onceOnly}
 					<Button variant="secondary" onclick={() => mcpStore.answerConfirmation(false)}>No</Button>
-					<Button onclick={() => mcpStore.answerConfirmation(true)}>{es ? 'Llamar' : 'Call'}</Button>
+					<Button onclick={() => mcpStore.answerConfirmation(true)}>
+						{request.toolName === CALL_TOOL ? (es ? 'Llamar' : 'Call') : es ? 'Sí' : 'Yes'}
+					</Button>
 				{:else}
 					<Button variant="secondary" onclick={() => mcpStore.answerConfirmation(false, true)}>{es ? 'Nunca' : 'Never'}</Button>
 					<Button variant="secondary" onclick={() => mcpStore.answerConfirmation(true)}>{es ? 'Una vez' : 'Once'}</Button>

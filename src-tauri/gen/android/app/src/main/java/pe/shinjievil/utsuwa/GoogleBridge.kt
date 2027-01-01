@@ -14,7 +14,7 @@ import org.json.JSONObject
 /**
  * Permiso de Google (OAuth) mediante los Servicios de Google Play. Google
  * reconoce la app por su nombre de paquete y su firma: aquí no hay claves.
- * Solo se piden permisos de lectura.
+ * Solo lectura, salvo los eventos del calendario (crear y editar).
  */
 class GoogleBridge(
   private val activity: MainActivity,
@@ -77,7 +77,7 @@ class GoogleBridge(
       "gmail.readonly",
       "drive.readonly",
       "calendar.calendarlist.readonly",
-      "calendar.events.readonly",
+      "calendar.events",
       "calendar.events.freebusy",
       "contacts.readonly",
       "userinfo.profile",
