@@ -253,7 +253,7 @@
 				{#if mode === 'assistant'}
 					<fieldset>
 						<legend>Google Gemini</legend>
-						<p>{es ? 'Tu avatar contesta con Gemini: habla, mueve la boca, escribe en el chat y puede buscar en Google.' : 'Your avatar answers with Gemini: it speaks, moves its mouth, writes in the chat and can search Google.'}</p>
+						<p>{es ? 'Tu avatar contesta con Gemini: habla, mueve la boca, escribe en el chat y puede buscar en Google. Toca «Gemini en vivo» para conversar por voz.' : 'Your avatar answers with Gemini: it speaks, moves its mouth, writes in the chat and can search Google. Tap “Gemini Live” to talk.'}</p>
 						<label class="field">{es ? 'Clave de API de Gemini' : 'Gemini API key'}
 							<input class="settings-field" type="password" autocomplete="off" bind:value={geminiKey}
 								placeholder={savedGemini.apiKey ? (es ? 'Se usará la que ya guardaste' : 'Your saved key will be used') : ''} />

@@ -9,6 +9,7 @@
 	import Toasts from '$lib/components/ui/Toasts.svelte';
 	import ChatToggle from '$lib/components/chat/ChatToggle.svelte';
 	import BottomChatBar from '$lib/components/chat/BottomChatBar.svelte';
+	import LiveButton from '$lib/services/gemini-live/LiveButton.svelte';
 	import McpConfirmDialog from '$lib/components/mcp/McpConfirmDialog.svelte';
 	import { onImageShowEvent } from '$lib/services/image-search/events';
 	import { imageSearchStore } from '$lib/stores/image-search.svelte';
@@ -264,6 +265,7 @@
 		<InfoModal onClose={() => showInfoModal = false} />
 	{/if}
 	<McpConfirmDialog />
+	{#if !photomodeStore.active}<LiveButton />{/if}
 	{#if showBoard}
 		<Photoboard onClose={() => showBoard = false} />
 	{/if}

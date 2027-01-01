@@ -13,6 +13,8 @@ export const STORY_PROMPTS = 'utsuwa.story.prompts';
 export const STORY_DELETE = 'utsuwa.story.delete';
 export const TTS_MODE = 'utsuwa.tts.mode';
 // 'never' stops the companion from placing calls.
+// Voice chosen for Gemini Live.
+export const LIVE_VOICE = 'utsuwa.live.voice';
 export const PHONE_CALLS = 'utsuwa.phone.calls';
 // The copied image already pasted or dismissed.
 export const PASTE_SEEN = 'utsuwa.paste.seen';

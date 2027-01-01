@@ -199,6 +199,10 @@ function createTTSStore() {
 		get isSpeaking() {
 			return isSpeaking;
 		},
+		/** Lets a live conversation move the mouth. */
+		setLiveAnalyser(analyser: AnalyserNode | null) {
+			currentAnalyser = analyser;
+		},
 		get currentAnalyser() {
 			return currentAnalyser;
 		},

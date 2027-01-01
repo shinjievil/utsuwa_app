@@ -10,6 +10,7 @@ Antes de publicar una versión, anota sus cambios arriba en un apartado `## Pró
 
 ### Añadido
 - **Asistente AI** al añadir un compañero: contesta con Google Gemini, habla con tu avatar 3D, escribe en el chat y busca en Google. Necesita una clave de API de Gemini.
+- **Gemini en vivo:** botón para conversar por voz en tiempo real (Gemini Live API). El avatar mueve la boca, la conversación queda escrita en el chat y puedes interrumpirlo.
 
 ### Corregido
 - Gemini ya puede usar herramientas (se le devuelve su firma de razonamiento).

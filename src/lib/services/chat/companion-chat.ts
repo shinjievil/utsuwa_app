@@ -741,7 +741,7 @@ function startTurnGuard(stallTimeoutMs: number, turnTimeoutMs: number) {
 // never touch MCP see the exact same chat behavior as before.
 // Anthropic requests carry no tool definitions at all, so MCP stays out
 // of that path.
-async function prepareMcpTurn(provider: string, content: string) {
+export async function prepareMcpTurn(provider: string, content: string) {
 	const mcpConfigured = mcpStore.servers.some((s) => s.enabled);
 	if (mcpConfigured) {
 		try {
@@ -799,7 +799,7 @@ async function prepareMcpTurn(provider: string, content: string) {
 	return { mcpTools, mcpToolNames: new Set(mcpTools.map((tool) => tool.name)), confirmToolNames, security };
 }
 
-async function runToolCall(
+export async function runToolCall(
 	call: McpCollectedToolCall,
 	mcpTools: McpTool[],
 	mcpToolNames: Set<string>,

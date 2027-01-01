@@ -42,6 +42,10 @@ function createChatStore() {
 		}
 	}
 
+	function updateMessage(id: string, content: string) {
+		messages = messages.map((m) => (m.id === id ? { ...m, content } : m));
+	}
+
 	function setLoading(loading: boolean) {
 		isLoading = loading;
 		// A turn stopped or failed before any text leaves its placeholder reply behind
@@ -91,6 +95,7 @@ function createChatStore() {
 		addMessage,
 		addRemoteMessage,
 		updateLastMessage,
+		updateMessage,
 		setLoading,
 		setError,
 		removeMessage,
