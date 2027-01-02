@@ -6,7 +6,7 @@ El número después del guion (`0.24.0-25`) es la compilación; cada apartado co
 
 Antes de publicar una versión, anota sus cambios arriba en un apartado `## Próxima versión`; al publicarla, cambia ese título por su número.
 
-## Próxima versión
+## 0.24.0-52 · 02/01/2027
 
 ### Corregido
 - **Permisos de MCP:** ahora se guardan también en el almacenamiento de Android, para que no vuelvan a «Preguntar» al cerrar o reiniciar la app.
