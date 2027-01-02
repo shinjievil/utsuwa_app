@@ -6,7 +6,7 @@ El número después del guion (`0.24.0-25`) es la compilación; cada apartado co
 
 Antes de publicar una versión, anota sus cambios arriba en un apartado `## Próxima versión`; al publicarla, cambia ese título por su número.
 
-## Próxima versión
+## 0.24.0-54 · 02/01/2027
 
 ### Cambiado
 - Ahora puedes eliminar un avatar 3D aunque esté en uso: la app te avisa quién lo usa y, si aceptas, pasa al avatar predeterminado.
