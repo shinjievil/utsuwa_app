@@ -13,6 +13,7 @@ import type {
 	McpServerError,
 	McpTool
 } from '$lib/types/mcp';
+import { backupPermissions, restorePermissions } from '$lib/services/mcp/permission-backup';
 import { getMcpCapability, listTools } from '$lib/services/mcp/capability';
 import { parseImageSearchTool, serializeImageSearchTool } from './mcp-image-tool-storage.ts';
 import {
@@ -39,14 +40,16 @@ function loadSaved(): McpServerConfig[] {
 		const raw = localStorage.getItem(STORAGE_KEY);
 		if (!raw) return [];
 		const parsed = JSON.parse(raw) as McpServerConfig[];
-		return Array.isArray(parsed) ? parsed : [];
+		return Array.isArray(parsed) ? restorePermissions(STORAGE_KEY, parsed) : [];
 	} catch {
 		return [];
 	}
 }
 
 function persist(next: McpServerConfig[]) {
-	if (browser) saveSetting(STORAGE_KEY, JSON.stringify(next));
+	if (!browser) return;
+	saveSetting(STORAGE_KEY, JSON.stringify(next));
+	backupPermissions(STORAGE_KEY, next);
 }
 
 function persistImageSearchTool(next: ImageSearchToolSelection | null) {

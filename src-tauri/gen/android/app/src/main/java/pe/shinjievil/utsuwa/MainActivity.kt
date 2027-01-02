@@ -62,6 +62,7 @@ class MainActivity : TauriActivity() {
       .also { webView.addJavascriptInterface(it, "UtsuwaGoogleNative") }
     phone = PhoneBridge(this, webView) { callPermission.launch(android.Manifest.permission.CALL_PHONE) }
       .also { webView.addJavascriptInterface(it, "UtsuwaPhoneNative") }
+    webView.addJavascriptInterface(PermissionsBridge(this), "UtsuwaPermissionsNative")
     appLock.webView = webView
     webView.addJavascriptInterface(appLock, "UtsuwaLockNative")
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
