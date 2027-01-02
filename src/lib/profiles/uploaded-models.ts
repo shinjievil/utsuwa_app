@@ -80,13 +80,15 @@ export async function profilesUsing(profiles: string[], id: string) {
 	return using;
 }
 
-/** Removes the file from one companion's gallery, if it has it. */
-export async function deleteUploadedModel(profile: string, id: string) {
+/** Removes the file from one companion's gallery, if it has it. Whoever was
+ *  wearing it changes to `fallback`. */
+export async function deleteUploadedModel(profile: string, id: string, fallback: string) {
 	try {
 		await withGallery(profile, async (table) => {
 			const list = (await table.get('model-list')) as SavedModel[] | undefined;
 			if (!list?.some((model) => model.id === id)) return;
 			await table.put(list.filter((model) => model.id !== id), 'model-list');
+			if ((await table.get('active-model-id')) === id) await table.put(fallback, 'active-model-id');
 			await table.bulkDelete(['model-blob-' + id, PREVIEW + id]);
 		});
 	} catch (error) {

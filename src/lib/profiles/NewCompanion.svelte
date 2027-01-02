@@ -66,9 +66,11 @@
 		uploaded = await listUploadedModels(profileManager.profiles.filter(p => !p.blocked).map(p => p.id));
 	}
 	const es = getLocale() === 'es';
-	// The uploaded model waiting for a yes or no, or why it can't be deleted.
+	// The uploaded model waiting for a yes or no, and who is wearing it.
 	let doomed = $state.raw<UploadedModel>();
 	let inUse = $state('');
+	const FALLBACK = 'default-sample-b';
+	const fallbackName = $derived(vrmGalleryStore.models.find(model => model.id === FALLBACK)?.name);
 	let deletingModel = $state(false);
 	async function askDelete(id: string) {
 		doomed = undefined;
@@ -77,8 +79,8 @@
 		const current = profileManager.active.id;
 		const others = await profilesUsing(profiles.map(p => p.id).filter(p => p !== current), id);
 		if (vrmGalleryStore.activeModelId === id) others.push(current);
-		if (others.length) inUse = profiles.filter(p => others.includes(p.id)).map(p => p.name).join(', ');
-		else doomed = uploaded.find(model => model.id === id);
+		inUse = profiles.filter(p => others.includes(p.id)).map(p => p.name).join(', ');
+		doomed = uploaded.find(model => model.id === id);
 	}
 	async function deleteModel() {
 		const id = doomed?.id;
@@ -90,10 +92,10 @@
 			await vrmGalleryStore.removeModel(id);
 			await withProfileWrite(async () => {
 				for (const profile of profileManager.profiles) {
-					if (!profile.blocked && profile.id !== profileManager.active.id) await deleteUploadedModel(profile.id, id);
+					if (!profile.blocked && profile.id !== profileManager.active.id) await deleteUploadedModel(profile.id, id, FALLBACK);
 				}
 			});
-			if (avatar === id) avatar = 'default-sample-b';
+			if (avatar === id) avatar = FALLBACK;
 			doomed = undefined;
 		} catch (e) {
 			error = profileError(e);
@@ -209,12 +211,10 @@
 							</div>
 						{/each}
 					</div>
-					{#if inUse}
-						<p role="alert">{es ? `No se puede eliminar: lo está usando ${inUse}. Cambia su avatar primero.` : `Can't delete it: ${inUse} is using it. Change that avatar first.`}</p>
-					{/if}
 					{#if doomed}
 						<div class="confirm">
-							<span>{es ? `¿Eliminar «${doomed.name}»?` : `Delete “${doomed.name}”?`}</span>
+							<span>{es ? `¿Eliminar «${doomed.name}»?` : `Delete “${doomed.name}”?`}
+								{#if inUse}{es ? `Lo está usando ${inUse}, que pasará a ${fallbackName}.` : `${inUse} is using it and will change to ${fallbackName}.`}{/if}</span>
 							<button type="button" class="btn btn-ghost" onclick={() => doomed = undefined}>No</button>
 							<button type="button" class="btn btn-danger" disabled={deletingModel} onclick={deleteModel}>{es ? 'Sí' : 'Yes'}</button>
 						</div>
