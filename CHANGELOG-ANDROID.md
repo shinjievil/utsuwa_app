@@ -6,7 +6,7 @@ El número después del guion (`0.24.0-25`) es la compilación; cada apartado co
 
 Antes de publicar una versión, anota sus cambios arriba en un apartado `## Próxima versión`; al publicarla, cambia ese título por su número.
 
-## Próxima versión
+## 0.24.0-56 · 02/01/2027
 
 ### Añadido
 - Al entrar a un compañero se abre el chat con la última conversación, para saber dónde te quedaste.
