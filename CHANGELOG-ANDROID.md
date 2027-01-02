@@ -6,6 +6,12 @@ El número después del guion (`0.24.0-25`) es la compilación; cada apartado co
 
 Antes de publicar una versión, anota sus cambios arriba en un apartado `## Próxima versión`; al publicarla, cambia ese título por su número.
 
+## Próxima versión
+
+### Añadido
+- Al entrar a un compañero se abre el chat con la última conversación, para saber dónde te quedaste.
+- En la lista de compañeros, cada uno muestra su modo: Historia, Asistente AI, Compañero o Citas.
+
 ## 0.24.0-54 · 02/01/2027
 
 ### Cambiado

@@ -2,7 +2,7 @@
 	import { Popover } from 'bits-ui';
 	import { m } from '$lib/paraglide/messages';
 	import Icon from '$lib/components/ui/Icon.svelte';
-	import StoryBadge from '$lib/story/StoryBadge.svelte';
+	import ModeBadge from './ModeBadge.svelte';
 	import ProfilePortrait from './ProfilePortrait.svelte';
 	import { profileManager, profileError } from './manager.svelte';
 
@@ -43,7 +43,7 @@
 					<button class="btn btn-ghost choice" aria-pressed={active} onclick={() => activate(profile.id)}>
 						<ProfilePortrait {profile} {active} size={28} />
 						<bdi>{profile.name}</bdi>
-						<StoryBadge {profile} />
+						<ModeBadge {profile} />
 						{#if active}<Icon name="check" size={15} />{/if}
 					</button>
 				{/each}

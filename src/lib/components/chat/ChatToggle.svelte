@@ -1,12 +1,13 @@
 <script module lang="ts">
 	// Once per launch, so a history the user cleared stays cleared.
 	let loaded = false;
+	let shown = false;
 </script>
 
 <script lang="ts">
 	// Opens and closes the conversation from the main screen, so a reply that
 	// was dismissed can be read again.
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { db } from '$lib/db';
 	import { chatStore } from '$lib/stores/chat.svelte';
 	import { displayStore } from '$lib/stores/display.svelte';
@@ -17,7 +18,11 @@
 	const label = getLocale() === 'es' ? 'Ver conversación' : 'Show conversation';
 	// After the app is reopened the window starts empty: bring back the last
 	// saved messages, unless something has been said since.
-	async function loadHistory() {
+	let loading: Promise<void> | undefined;
+	function loadHistory() {
+		return (loading ??= readHistory());
+	}
+	async function readHistory() {
 		if (loaded || chatStore.transcript.some((t) => t.id !== 'story-greeting')) return;
 		loaded = true;
 		const rows = await db.conversationTurns.orderBy('id').reverse().limit(60).toArray();
@@ -32,6 +37,13 @@
 	$effect(() => {
 		if (open) untrack(() => void loadHistory().catch((e) => console.error('[chat] history', e)));
 	});
+
+	// Entering a companion opens its last conversation, to see where it was left.
+	onMount(() => void loadHistory().then(() => {
+		if (shown) return;
+		shown = true;
+		if (chatStore.transcript.some((t) => t.id !== 'story-greeting')) displayStore.setChatDisplayMode('sidebar');
+	}).catch((e) => console.error('[chat] history', e)));
 
 	function toggle() {
 		displayStore.setChatDisplayMode(open ? 'bubble' : 'sidebar');
