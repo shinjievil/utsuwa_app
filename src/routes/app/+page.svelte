@@ -259,7 +259,7 @@
 			recentFired={reminderStore.recentFired}
 			onDismissRecentFired={reminderStore.dismissRecentFired}
 		/>
-		<ChatToggle />
+		<ChatToggle onLastReply={(text) => { if (!isTyping) latestResponse ||= text; }} />
 	{/if}
 	{#if showInfoModal}
 		<InfoModal onClose={() => showInfoModal = false} />

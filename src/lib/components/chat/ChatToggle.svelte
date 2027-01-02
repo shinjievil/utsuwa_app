@@ -38,11 +38,15 @@
 		if (open) untrack(() => void loadHistory().catch((e) => console.error('[chat] history', e)));
 	});
 
-	// Entering a companion opens its last conversation, to see where it was left.
+	// Entering a companion shows its last reply in the bubble, as if just said.
+	let { onLastReply }: { onLastReply?: (text: string) => void } = $props();
 	onMount(() => void loadHistory().then(() => {
 		if (shown) return;
 		shown = true;
-		if (chatStore.transcript.some((t) => t.id !== 'story-greeting')) displayStore.setChatDisplayMode('sidebar');
+		const last = chatStore.transcript.findLast((t) => t.role === 'assistant' && t.id !== 'story-greeting');
+		if (!last) return;
+		displayStore.setChatDisplayMode('bubble');
+		onLastReply?.(last.content);
 	}).catch((e) => console.error('[chat] history', e)));
 
 	function toggle() {
